@@ -53,9 +53,7 @@ void task_neo_blinky(void *pvParameters) {
   while (true) {
     if (displayed_led_on != led_on) {
       displayed_led_on = led_on;
-      strip.setPixelColor(0, displayed_led_on
-                                  ? strip.Color(255, 0, 0)
-                                  : strip.Color(0, 0, 0));
+      strip.setPixelColor(0, displayed_led_on ? strip.Color(255, 0, 0) : strip.Color(0, 0, 0));
       strip.show();
     }
     wait_ms(10);
@@ -77,10 +75,7 @@ void task_led_blinky(void *pvParameters) {
 
 void task_neo_blinky(void *pvParameters) {
   Adafruit_NeoPixel strip(LED_COUNT, NEO_PIN, NEO_GRB + NEO_KHZ800);
-  const uint32_t colors[] = {
-      strip.Color(255, 0, 0),
-      strip.Color(0, 255, 0),
-      strip.Color(0, 0, 255),
+  const uint32_t colors[] = {strip.Color(255, 0, 0), strip.Color(0, 255, 0), strip.Color(0, 0, 255),
   };
   const uint32_t durations[] = {1000, 2000, 2000};
 
@@ -112,12 +107,7 @@ void task_led_blinky(void *pvParameters) {
 
 void task_neo_rainbow(void *pvParameters) {
   Adafruit_NeoPixel strip(LED_COUNT, NEO_PIN, NEO_GRB + NEO_KHZ800);
-  const uint32_t colors[] = {
-      strip.Color(255, 0, 0),
-      strip.Color(255, 255, 0),
-      strip.Color(0, 255, 0),
-      strip.Color(0, 255, 255),
-      strip.Color(0, 0, 255),
+  const uint32_t colors[] = { strip.Color(255, 0, 0),strip.Color(255, 255, 0), strip.Color(0, 255, 0), strip.Color(0, 255, 255), strip.Color(0, 0, 255),
   };
 
   strip.begin();
@@ -186,8 +176,8 @@ void setup() {
   xTaskCreate(task_led_blinky, "LED Blinky", 2048, NULL, 1, NULL);
   xTaskCreate(task_neo_rainbow, "NEO Rainbow", 2048, NULL, 1, NULL);
 #elif LAB_EXERCISE == 5
-  xTaskCreate(task_led_blinky, "LED Blinky", 2048, NULL, 1, NULL);
-  xTaskCreate(task_traffic_light, "Traffic Light", 2048, NULL, 1, NULL);
+  xTaskCreate(task_led_blinky, "LED on/off", 2048, NULL, 1, NULL);
+  xTaskCreate(task_traffic_light, "Traffic Light", 2048, NULL, 3, NULL);
 #endif
 }
 
