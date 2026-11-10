@@ -6,8 +6,15 @@
 #include "freertos/task.h"
 #include "freertos/semphr.h"
 
+#ifndef LAB_EXERCISE
+#define LAB_EXERCISE 5
+#endif
+
 extern float glob_temperature;
 extern float glob_humidity;
 
+inline bool sensor_error() {
+  return glob_temperature == 0.0f && glob_humidity == 0.0f;
+}
 
 #endif
