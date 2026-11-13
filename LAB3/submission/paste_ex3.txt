@@ -1,0 +1,163 @@
+===== src/main.cpp =====
+#include <Arduino.h>
+#include "task_led_blinky.h"
+#include "task_neopixel.h"
+#include "temp_humi_monitor.h"
+
+void setup() {
+  Serial.begin(115200);
+  xTaskCreate(task_led_blinky,   "LED Blinky",    2048, NULL, 2, NULL);
+  xTaskCreate(task_neopixel,     "NeoPixel",      4096, NULL, 2, NULL);
+  xTaskCreate(temp_humi_monitor, "TEMP and HUMI", 4096, NULL, 2, NULL);
+}
+
+void loop() {}
+
+===== include/global.h =====
+#ifndef __GLOBAL_H__
+#define __GLOBAL_H__
+
+#include <Arduino.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/semphr.h"
+
+extern float glob_temperature;
+extern float glob_humidity;
+
+inline bool sensor_error() {
+  return glob_temperature == 0.0f && glob_humidity == 0.0f;
+}
+
+#endif
+
+===== src/task_neopixel.cpp =====
+#include "task_neopixel.h"
+#include <Adafruit_NeoPixel.h>
+
+#define NEO_PIN 45
+#define LED_COUNT 1
+
+void task_neopixel(void *pvParameters) {
+  Adafruit_NeoPixel strip(LED_COUNT, NEO_PIN, NEO_GRB + NEO_KHZ800);
+  strip.begin();
+  strip.clear();
+  strip.show();
+
+  bool blink_on = false;
+
+  while (true) {
+    if (sensor_error()) {
+      blink_on = !blink_on;
+      strip.setPixelColor(0, blink_on ? strip.Color(255, 255, 0)
+                                      : strip.Color(0, 0, 0));
+      strip.show();
+      vTaskDelay(pdMS_TO_TICKS(500));
+      continue;
+    }
+    blink_on = false;
+
+    float t = glob_temperature;
+    uint32_t color;
+    if (t < 20.0f)      color = strip.Color(0, 0, 255);
+    else if (t < 28.0f) color = strip.Color(0, 255, 0);
+    else                color = strip.Color(255, 0, 0);
+
+    strip.setPixelColor(0, color);
+    strip.show();
+    vTaskDelay(pdMS_TO_TICKS(500));
+  }
+}
+
+===== src/task_led_blinky.cpp =====
+#include "task_led_blinky.h"
+
+#define LED_PIN GPIO_NUM_48
+
+void task_led_blinky(void *pvParameters) {
+  pinMode(LED_PIN, OUTPUT);
+  bool led_on = false;
+  uint32_t last_toggle = millis();
+
+  while (true) {
+    if (sensor_error()) {
+      led_on = true;
+      digitalWrite(LED_PIN, HIGH);
+      last_toggle = millis();
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
+
+    float h = glob_humidity;
+    uint32_t interval_ms;
+    if (h < 40.0f)       interval_ms = 2000;
+    else if (h <= 60.0f) interval_ms = 1000;
+    else                 interval_ms = 500;
+
+    if (millis() - last_toggle >= interval_ms) {
+      led_on = !led_on;
+      last_toggle = millis();
+    }
+    digitalWrite(LED_PIN, led_on ? HIGH : LOW);
+    vTaskDelay(pdMS_TO_TICKS(50));
+  }
+}
+
+===== src/temp_humi_monitor.cpp =====
+#include "temp_humi_monitor.h"
+DHT20 dht20;
+LiquidCrystal_I2C lcd(33, 16, 2);
+
+static bool sim_error = false;
+
+void temp_humi_monitor(void *pvParameters) {
+    Wire.begin(11, 12);
+    Serial.begin(115200);
+    dht20.begin();
+    lcd.begin();
+    lcd.clear();
+
+    while (1) {
+        while (Serial.available()) {
+            char c = Serial.read();
+            if (c == 'e' || c == 'E') {
+                sim_error = !sim_error;
+                Serial.println(sim_error ? "Simulated sensor error: ON" : "Simulated sensor error: OFF");
+            }
+        }
+
+        dht20.read();
+        float temperature = dht20.getTemperature();
+        float humidity = dht20.getHumidity();
+
+        if (isnan(temperature) || isnan(humidity)) {
+            Serial.println("Failed to read from DHT sensor!");
+            temperature = humidity = -1;
+        }
+
+        if (sim_error) {
+            temperature = humidity = 0;
+        }
+
+        glob_temperature = temperature;
+        glob_humidity = humidity;
+
+        Serial.print("Humidity: ");
+        Serial.print(humidity);
+        Serial.print("%  Temperature: ");
+        Serial.print(temperature);
+        Serial.println("°C");
+
+        lcd.setCursor(0, 0);
+        lcd.print("Temp: ");
+        lcd.print(glob_temperature, 2);
+        lcd.print((char)223);
+        lcd.print("C   ");
+        lcd.setCursor(0, 1);
+        lcd.print("Humi: ");
+        lcd.print(glob_humidity, 2);
+        lcd.print(" %   ");
+
+        vTaskDelay(5000);
+    }
+}

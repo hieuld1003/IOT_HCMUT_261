@@ -1,0 +1,82 @@
+===== src/main.cpp =====
+#include <Arduino.h>
+#include "task_led_blinky.h"
+#include "task_neopixel.h"
+#include "temp_humi_monitor.h"
+
+void setup() {
+  Serial.begin(115200);
+  xTaskCreate(task_led_blinky,   "LED Blinky",    2048, NULL, 2, NULL);
+  xTaskCreate(task_neopixel,     "NeoPixel",      4096, NULL, 2, NULL);
+  xTaskCreate(temp_humi_monitor, "TEMP and HUMI", 4096, NULL, 2, NULL);
+}
+
+void loop() {}
+
+===== include/task_neopixel.h =====
+#ifndef __TASK_NEOPIXEL__
+#define __TASK_NEOPIXEL__
+#include <Arduino.h>
+#include "global.h"
+
+void task_neopixel(void *pvParameters);
+
+#endif
+
+===== src/task_neopixel.cpp =====
+#include "task_neopixel.h"
+#include <Adafruit_NeoPixel.h>
+
+#define NEO_PIN 45
+#define LED_COUNT 1
+
+void task_neopixel(void *pvParameters) {
+  Adafruit_NeoPixel strip(LED_COUNT, NEO_PIN, NEO_GRB + NEO_KHZ800);
+  strip.begin();
+  strip.clear();
+  strip.show();
+
+  while (true) {
+    float t = glob_temperature;
+    uint32_t color;
+    if (t < 20.0f)      color = strip.Color(0, 0, 255);
+    else if (t < 28.0f) color = strip.Color(0, 255, 0);
+    else                color = strip.Color(255, 0, 0);
+
+    strip.setPixelColor(0, color);
+    strip.show();
+    vTaskDelay(pdMS_TO_TICKS(500));
+  }
+}
+
+===== include/task_led_blinky.h =====
+#ifndef __TASK_LED_BLINKY__
+#define __TASK_LED_BLINKY__
+#include <Arduino.h>
+#include "global.h"
+
+void task_led_blinky(void *pvParameters);
+
+#endif
+
+===== src/task_led_blinky.cpp =====
+#include "task_led_blinky.h"
+
+#define LED_PIN GPIO_NUM_48
+
+void task_led_blinky(void *pvParameters) {
+  pinMode(LED_PIN, OUTPUT);
+  bool led_on = false;
+  uint32_t last_toggle = millis();
+
+  while (true) {
+    uint32_t interval_ms = 1000;
+
+    if (millis() - last_toggle >= interval_ms) {
+      led_on = !led_on;
+      last_toggle = millis();
+    }
+    digitalWrite(LED_PIN, led_on ? HIGH : LOW);
+    vTaskDelay(pdMS_TO_TICKS(50));
+  }
+}
