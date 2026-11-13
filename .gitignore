@@ -1,0 +1,8 @@
+.pio/
+.vscode/
+*.pyc
+__pycache__/
+.DS_Store
+secrets.h
+token.txt
+*_working/
