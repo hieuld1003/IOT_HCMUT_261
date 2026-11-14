@@ -13,9 +13,9 @@ void task_neopixel(void *pvParameters) {
   while (true) {
     float t = glob_temperature;
     uint32_t color;
-    if (t < 20.0f)      color = strip.Color(0, 0, 255);
+    if (t < 20.0f) color = strip.Color(0, 0, 255);
     else if (t < 28.0f) color = strip.Color(0, 255, 0);
-    else                color = strip.Color(255, 0, 0);
+    else color = strip.Color(255, 0, 0);
 
     strip.setPixelColor(0, color);
     strip.show();

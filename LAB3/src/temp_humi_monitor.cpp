@@ -186,7 +186,7 @@ void temp_humi_monitor(void *pvParameters) {
         uint32_t elapsed = millis() - cycle_start;
         vTaskDelay(pdMS_TO_TICKS(elapsed < 5000 ? 5000 - elapsed : 0));
 #else
-        vTaskDelay(5000);
+        vTaskDelay(pdMS_TO_TICKS(5000));
 #endif
     }
 }

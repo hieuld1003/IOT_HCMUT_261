@@ -1,5 +1,6 @@
 #include "mainserver.h"
 #include "sensor_avg.h"
+#include "hum_level.h"
 #include <WiFi.h>
 #include <WebServer.h>
 
@@ -117,8 +118,8 @@ String mainPage()
          String(temperature) + R"rawliteral(</span> &deg;C <span id="tlevel"></span>
       </div>
       <div class="sensor">
-        💧 Độ ẩm (avg of 10): <span id="hum">)rawliteral" +
-         String(humidity) + R"rawliteral(</span> %
+        💧 Độ ẩm (avg of 10): <span id="hicon"></span><span id="hum">)rawliteral" +
+         String(humidity) + R"rawliteral(</span> % <span id="hlevel"></span>
       </div>
 
       <div>
@@ -165,6 +166,21 @@ String mainPage()
       }
       applyTemp(document.getElementById('temp').innerText);
 
+      const H_STYLE = {
+        ok:     { color: '#00FFCC', icon: ''   },
+        dry:    { color: '#FFE066', icon: ''   },
+        humid:  { color: '#FF9F43', icon: '⚠ ' },
+        danger: { color: '#FF4D4D', icon: '⚠ ' }
+      };
+      function applyHum(level) {
+        const st = H_STYLE[level] || H_STYLE.ok;
+        document.getElementById('hum').style.color = st.color;
+        document.getElementById('hicon').innerText = st.icon;
+        const l = document.getElementById('hlevel');
+        l.innerText = level;
+        l.style.color = st.color;
+      }
+
       setInterval(()=>{
         fetch('/sensors')
           .then(res=>res.json())
@@ -172,8 +188,10 @@ String mainPage()
             document.getElementById('temp').innerText=d.temp;
             applyTemp(d.temp);
             document.getElementById('hum').innerText=d.hum;
+            applyHum(d.hum_level);
           });
       },3000);
+      fetch('/sensors').then(r=>r.json()).then(d=>applyHum(d.hum_level));
     </script>
   </body>
   </html>
@@ -290,6 +308,21 @@ String settingsPage()
     </div>
 
     <script>
+      let tries = 0;
+      function pollStatus() {
+        fetch('/status').then(r=>r.json()).then(d=>{
+          const m = document.getElementById('msg');
+          if (d.state === 'connected') {
+            m.innerText = 'Connected! New IP: ' + d.ip + ' - join your router Wi-Fi, then open http://' + d.ip;
+          } else if (d.state === 'failed') {
+            m.innerText = 'Failed: wrong SSID or password, or router unreachable.';
+          } else if (++tries < 40) {
+            m.innerText = 'Connecting...';
+            setTimeout(pollStatus, 1000);
+          }
+        }).catch(()=>{ if (++tries < 40) setTimeout(pollStatus, 1000); });
+      }
+
       document.getElementById('wifiForm').onsubmit = function(e){
         e.preventDefault();
         let ssid = document.getElementById('ssid').value;
@@ -298,6 +331,8 @@ String settingsPage()
           .then(r=>r.text())
           .then(msg=>{
             document.getElementById('msg').innerText = msg;
+            tries = 0;
+            pollStatus();
           });
       };
     </script>
@@ -305,6 +340,16 @@ String settingsPage()
   </html>
   )rawliteral";
 }
+
+
+enum { CONN_IDLE = 0, CONN_CONNECTING, CONN_OK, CONN_FAILED };
+static int conn_state = CONN_IDLE;
+static String conn_ip = "";
+static bool connect_requested = false;
+static bool ap_off_pending = false;
+static unsigned long ap_off_at = 0;
+#define AP_GRACE_MS 8000
+#define CONNECT_TIMEOUT_MS 10000
 
 void handleRoot() { server.send(200, "text/html", mainPage()); }
 
@@ -330,7 +375,7 @@ void handleSensors()
 {
   float t = 0, h = 0;
   getAverage(&t, &h);
-  String json = "{\"temp\":" + String(t) + ",\"hum\":" + String(h) + "}";
+  String json = "{\"temp\":" + String(t) + ",\"hum\":" + String(h) + ",\"hum_level\":\"" + String(glob_hum_level) + "\"}";
   server.send(200, "application/json", json);
 }
 
@@ -340,11 +385,20 @@ void handleConnect()
 {
   wifi_ssid = server.arg("ssid");
   wifi_password = server.arg("pass");
+  conn_state = CONN_CONNECTING;
+  conn_ip = "";
+  connect_requested = true;
   server.send(200, "text/plain", "Connecting....");
-  isAPMode = false;
-  connecting = true;
-  connect_start_ms = millis();
-  connectToWiFi();
+}
+
+void handleStatus()
+{
+  const char *st = "idle";
+  if (conn_state == CONN_CONNECTING) st = "connecting";
+  else if (conn_state == CONN_OK) st = "connected";
+  else if (conn_state == CONN_FAILED) st = "failed";
+  String json = "{\"state\":\"" + String(st) + "\",\"ip\":\"" + conn_ip + "\"}";
+  server.send(200, "application/json", json);
 }
 
 void setupServer()
@@ -354,6 +408,7 @@ void setupServer()
   server.on("/sensors", HTTP_GET, handleSensors);
   server.on("/settings", HTTP_GET, handleSettings);
   server.on("/connect", HTTP_GET, handleConnect);
+  server.on("/status", HTTP_GET, handleStatus);
   server.begin();
 }
 
@@ -367,11 +422,13 @@ void startAP()
   isAPMode = true;
   connecting = false;
   isWifiConnected = false;
+  connect_requested = false;
+  ap_off_pending = false;
 }
 
 void connectToWiFi()
 {
-  WiFi.mode(WIFI_STA);
+  WiFi.mode(WIFI_AP_STA);
   if (wifi_password.isEmpty())
     WiFi.begin(wifi_ssid.c_str());
   else
@@ -390,29 +447,62 @@ void main_server_task(void *pvParameters)
   while (1)
   {
     server.handleClient();
+
     if (digitalRead(BOOT_PIN) == LOW)
     {
       vTaskDelay(pdMS_TO_TICKS(100));
       if (digitalRead(BOOT_PIN) == LOW && !isAPMode)
+      {
+        conn_state = CONN_IDLE;
+        conn_ip = "";
         startAP();
+      }
     }
+
+    if (connect_requested)
+    {
+      connect_requested = false;
+      isAPMode = false;
+      connecting = true;
+      connect_start_ms = millis();
+      connectToWiFi();
+    }
+
     if (connecting)
     {
       if (WiFi.status() == WL_CONNECTED)
       {
+        conn_ip = WiFi.localIP().toString();
         Serial.print("STA IP address: ");
-        Serial.println(WiFi.localIP());
+        Serial.println(conn_ip);
+        conn_state = CONN_OK;
         isWifiConnected = true;
         xSemaphoreGive(xBinarySemaphoreInternet);
-        isAPMode = false;
         connecting = false;
+        ap_off_pending = true;
+        ap_off_at = millis() + AP_GRACE_MS;
       }
-      else if (millis() - connect_start_ms > 10000)
+      else if (millis() - connect_start_ms > CONNECT_TIMEOUT_MS)
       {
         Serial.println("WiFi connect failed! Back to AP.");
-        startAP();
+        WiFi.disconnect();
+        WiFi.mode(WIFI_AP);
+        conn_state = CONN_FAILED;
+        isAPMode = true;
+        connecting = false;
+        isWifiConnected = false;
+        Serial.print("AP IP address: ");
+        Serial.println(WiFi.softAPIP());
       }
     }
+
+    if (ap_off_pending && (long)(millis() - ap_off_at) >= 0)
+    {
+      ap_off_pending = false;
+      WiFi.mode(WIFI_STA);
+      Serial.println("AP off, station mode only");
+    }
+
     vTaskDelay(pdMS_TO_TICKS(20));
   }
 }

@@ -10,9 +10,9 @@ void task_led_blinky(void *pvParameters) {
   while (true) {
     float h = glob_humidity;
     uint32_t interval_ms;
-    if (h < 40.0f)       interval_ms = 2000;
+    if (h < 40.0f) interval_ms = 2000;
     else if (h <= 60.0f) interval_ms = 1000;
-    else                 interval_ms = 500;
+    else interval_ms = 500;
 
     if (millis() - last_toggle >= interval_ms) {
       led_on = !led_on;

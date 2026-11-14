@@ -18,8 +18,7 @@ void task_neopixel(void *pvParameters) {
 #if LAB_EXERCISE >= 3
     if (sensor_error()) {
       blink_on = !blink_on;
-      strip.setPixelColor(0, blink_on ? strip.Color(255, 255, 0)
-                                      : strip.Color(0, 0, 0));
+      strip.setPixelColor(0, blink_on ? strip.Color(255, 255, 0) : strip.Color(0, 0, 0));
       strip.show();
       vTaskDelay(pdMS_TO_TICKS(500));
       continue;
