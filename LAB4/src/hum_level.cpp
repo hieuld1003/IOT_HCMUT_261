@@ -27,3 +27,11 @@ const char *humLevel(float h)
   }
   return LV_NAME[level];
 }
+
+const char *tempLevel(float t)
+{
+  if (t >= T_DANGER) return "danger";
+  if (t >= T_WARNING) return "warning";
+  if (t >= T_CAUTION) return "caution";
+  return "normal";
+}

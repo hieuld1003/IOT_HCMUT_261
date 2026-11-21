@@ -2,15 +2,7 @@
 #include "mainserver.h"
 #include "sensor_avg.h"
 #include "hum_level.h"
-
-void internet_task(void *pvParameters)
-{
-  while (1) {
-    if (xSemaphoreTake(xBinarySemaphoreInternet, portMAX_DELAY) == pdTRUE) {
-      Serial.println("[NET] Internet ready");
-    }
-  }
-}
+#include "internet_task.h"
 
 void sensor_task(void *pvParameters)
 {
@@ -34,7 +26,7 @@ void setup()
   xBinarySemaphoreInternet = xSemaphoreCreateBinary();
   sensorAvgInit();
   xTaskCreate(main_server_task, "server", 8192, NULL, 2, NULL);
-  xTaskCreate(internet_task, "internet", 4096, NULL, 1, NULL);
+  xTaskCreate(internet_task, "internet", 8192, NULL, 1, NULL);
   xTaskCreate(sensor_task, "sensor", 4096, NULL, 1, NULL);
 }
 
