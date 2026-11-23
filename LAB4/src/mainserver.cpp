@@ -366,9 +366,7 @@ void handleToggle()
     led2_state = !led2_state;
     digitalWrite(LED2_PIN, led2_state ? HIGH : LOW);
   }
-  server.send(200, "application/json",
-              "{\"led1\":\"" + String(led1_state ? "ON" : "OFF") +
-                  "\",\"led2\":\"" + String(led2_state ? "ON" : "OFF") + "\"}");
+  server.send(200, "application/json", "{\"led1\":\"" + String(led1_state ? "ON" : "OFF") + "\",\"led2\":\"" + String(led2_state ? "ON" : "OFF") + "\"}");
 }
 
 void handleSensors()
