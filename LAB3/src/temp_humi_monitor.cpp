@@ -12,8 +12,8 @@ static bool sim_error = false;
 #endif
 
 #if LAB_EXERCISE == 4
-#define TEMP_THRESHOLD 0.5f
-#define HUMI_THRESHOLD 2.0f
+#define TEMP_THRESHOLD 0.15f
+#define HUMI_THRESHOLD 0.5f
 #endif
 
 #if LAB_EXERCISE >= 5
