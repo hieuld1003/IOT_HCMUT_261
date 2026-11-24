@@ -1,0 +1,170 @@
+raw T=30.08 H=63.42 | avg T=29.08 H=64.01
+raw T=28.86 H=62.01 | avg T=29.01 H=63.34
+raw T=30.84 H=60.17 | avg T=29.47 H=62.55
+raw T=29.40 H=61.72 | avg T=29.45 H=62.38
+raw T=28.80 H=60.94 | avg T=29.34 H=62.14
+raw T=28.12 H=63.28 | avg T=29.17 H=62.31
+raw T=29.43 H=60.51 | avg T=29.20 H=62.08
+raw T=29.26 H=62.59 | avg T=29.21 H=62.14
+raw T=29.04 H=62.18 | avg T=29.19 H=62.14
+raw T=28.41 H=63.48 | avg T=29.22 H=62.03
+raw T=29.05 H=63.39 | avg T=29.12 H=62.03
+raw T=28.45 H=61.19 | avg T=29.08 H=61.94
+raw T=28.74 H=61.69 | avg T=28.87 H=62.10
+raw T=29.66 H=63.32 | avg T=28.90 H=62.26
+raw T=30.33 H=64.77 | avg T=29.05 H=62.64
+raw T=30.03 H=62.05 | avg T=29.24 H=62.52
+raw T=30.19 H=64.77 | avg T=29.32 H=62.94
+raw T=28.55 H=63.17 | avg T=29.25 H=63.00
+raw T=29.00 H=63.80 | avg T=29.24 H=63.16
+raw T=28.75 H=63.85 | avg T=29.27 H=63.20
+raw T=30.96 H=63.55 | avg T=29.47 H=63.22
+raw T=28.40 H=62.42 | avg T=29.46 H=63.34
+raw T=29.79 H=64.26 | avg T=29.57 H=63.60
+raw T=30.18 H=62.54 | avg T=29.62 H=63.52
+raw T=28.00 H=64.91 | avg T=29.39 H=63.53
+Connecting to: HoaKhang
+raw T=30.11 H=63.17 | avg T=29.39 H=63.64
+STA IP address: 192.168.100.11
+[NET] Internet ready
+[MQTT] connecting...
+[MQTT] connected
+[MQTT] publish ok: {"temperature":29.39,"humidity":63.64,"temp_level":"normal","hum_level":"humid"}
+raw T=28.97 H=63.81 | avg T=29.27 H=63.55
+raw T=30.54 H=64.95 | avg T=29.47 H=63.73
+raw T=29.28 H=61.03 | avg T=29.50 H=63.45
+raw T=28.60 H=60.16 | avg T=29.48 H=63.08
+AP off, station mode only
+raw T=29.01 H=60.12 | avg T=29.29 H=62.74
+[MQTT] publish ok: {"temperature":29.29,"humidity":62.74,"temp_level":"normal","hum_level":"humid"}
+raw T=29.91 H=64.90 | avg T=29.44 H=62.98
+raw T=28.93 H=64.05 | avg T=29.35 H=62.96
+raw T=30.81 H=60.87 | avg T=29.42 H=62.80
+raw T=29.46 H=61.24 | avg T=29.56 H=62.43
+raw T=28.34 H=60.46 | avg T=29.39 H=62.16
+[MQTT] publish ok: {"temperature":29.39,"humidity":62.16,"temp_level":"normal","hum_level":"humid"}
+raw T=28.64 H=64.12 | avg T=29.35 H=62.19
+raw T=29.90 H=61.65 | avg T=29.29 H=61.86
+raw T=30.45 H=62.21 | avg T=29.41 H=61.98
+raw T=29.44 H=64.72 | avg T=29.49 H=62.43
+raw T=29.46 H=63.79 | avg T=29.53 H=62.80
+[MQTT] publish ok: {"temperature":29.53,"humidity":62.80,"temp_level":"normal","hum_level":"humid"}
+raw T=28.50 H=61.61 | avg T=29.39 H=62.47
+raw T=30.12 H=64.45 | avg T=29.51 H=62.51
+raw T=30.01 H=62.80 | avg T=29.43 H=62.70
+raw T=29.38 H=62.19 | avg T=29.42 H=62.80
+raw T=30.00 H=64.30 | avg T=29.59 H=63.18
+[MQTT] publish ok: {"temperature":29.59,"humidity":63.18,"temp_level":"normal","hum_level":"humid"}
+raw T=29.64 H=62.71 | avg T=29.69 H=63.04
+raw T=30.10 H=64.14 | avg T=29.71 H=63.29
+raw T=29.95 H=64.94 | avg T=29.66 H=63.56
+raw T=28.26 H=63.35 | avg T=29.54 H=63.43
+raw T=29.11 H=60.87 | avg T=29.51 H=63.14
+[MQTT] publish ok: {"temperature":29.51,"humidity":63.14,"temp_level":"normal","hum_level":"humid"}
+raw T=29.70 H=63.75 | avg T=29.63 H=63.35
+raw T=29.10 H=60.68 | avg T=29.53 H=62.97
+raw T=28.30 H=63.55 | avg T=29.35 H=63.05
+raw T=29.54 H=60.67 | avg T=29.37 H=62.90
+raw T=29.69 H=64.39 | avg T=29.34 H=62.90
+[MQTT] publish ok: {"temperature":29.34,"humidity":62.90,"temp_level":"normal","hum_level":"humid"}
+raw T=28.33 H=62.96 | avg T=29.21 H=62.93
+raw T=29.58 H=60.96 | avg T=29.16 H=62.61
+raw T=28.31 H=63.36 | avg T=28.99 H=62.45
+raw T=29.38 H=63.71 | avg T=29.10 H=62.49
+raw T=30.69 H=62.74 | avg T=29.26 H=62.68
+[MQTT] publish ok: {"temperature":29.26,"humidity":62.68,"temp_level":"normal","hum_level":"humid"}
+raw T=29.38 H=62.05 | avg T=29.23 H=62.51
+raw T=29.35 H=64.28 | avg T=29.25 H=62.87
+raw T=30.58 H=64.91 | avg T=29.48 H=63.00
+raw T=30.13 H=63.57 | avg T=29.54 H=63.29
+raw T=28.39 H=60.09 | avg T=29.41 H=62.86
+[MQTT] publish ok: {"temperature":29.41,"humidity":62.86,"temp_level":"normal","hum_level":"humid"}
+raw T=28.43 H=62.03 | avg T=29.42 H=62.77
+raw T=28.80 H=60.20 | avg T=29.34 H=62.69
+raw T=30.79 H=62.03 | avg T=29.59 H=62.56
+raw T=29.27 H=63.71 | avg T=29.58 H=62.56
+raw T=30.48 H=63.14 | avg T=29.56 H=62.60
+[MQTT] publish ok: {"temperature":29.56,"humidity":62.60,"temp_level":"normal","hum_level":"humid"}
+raw T=29.00 H=63.53 | avg T=29.52 H=62.75
+raw T=29.84 H=64.26 | avg T=29.57 H=62.75
+raw T=29.30 H=60.28 | avg T=29.44 H=62.28
+raw T=28.56 H=64.49 | avg T=29.29 H=62.38
+raw T=29.68 H=61.47 | avg T=29.41 H=62.51
+[MQTT] publish ok: {"temperature":29.41,"humidity":62.51,"temp_level":"normal","hum_level":"humid"}
+raw T=30.54 H=60.08 | avg T=29.63 H=62.32
+raw T=30.25 H=62.58 | avg T=29.77 H=62.56
+raw T=29.75 H=62.91 | avg T=29.67 H=62.65
+raw T=28.48 H=64.13 | avg T=29.59 H=62.69
+raw T=28.57 H=62.23 | avg T=29.40 H=62.60
+[MQTT] publish ok: {"temperature":29.40,"humidity":62.60,"temp_level":"normal","hum_level":"humid"}
+raw T=28.07 H=63.45 | avg T=29.30 H=62.59
+raw T=30.37 H=62.00 | avg T=29.36 H=62.36
+raw T=29.42 H=61.45 | avg T=29.37 H=62.48
+raw T=28.04 H=64.13 | avg T=29.32 H=62.44
+raw T=30.73 H=62.94 | avg T=29.42 H=62.59
+[MQTT] publish ok: {"temperature":29.42,"humidity":62.59,"temp_level":"normal","hum_level":"humid"}
+raw T=30.98 H=63.02 | avg T=29.47 H=62.88
+raw T=28.31 H=61.63 | avg T=29.27 H=62.79
+raw T=30.40 H=64.73 | avg T=29.34 H=62.97
+raw T=28.05 H=61.93 | avg T=29.29 H=62.75
+raw T=29.09 H=61.49 | avg T=29.35 H=62.68
+[MQTT] publish ok: {"temperature":29.35,"humidity":62.68,"temp_level":"normal","hum_level":"humid"}
+raw T=28.34 H=61.21 | avg T=29.37 H=62.45
+raw T=30.17 H=62.65 | avg T=29.35 H=62.52
+raw T=28.40 H=60.86 | avg T=29.25 H=62.46
+raw T=30.77 H=62.83 | avg T=29.52 H=62.33
+raw T=28.68 H=64.04 | avg T=29.32 H=62.44
+[MQTT] publish ok: {"temperature":29.32,"humidity":62.44,"temp_level":"normal","hum_level":"humid"}
+raw T=28.82 H=62.91 | avg T=29.10 H=62.43
+raw T=29.96 H=63.77 | avg T=29.27 H=62.64
+raw T=29.56 H=61.33 | avg T=29.18 H=62.30
+raw T=28.97 H=64.09 | avg T=29.28 H=62.52
+raw T=28.01 H=64.99 | avg T=29.17 H=62.87
+[MQTT] publish ok: {"temperature":29.17,"humidity":62.87,"temp_level":"normal","hum_level":"humid"}
+raw T=30.26 H=60.67 | avg T=29.36 H=62.81
+raw T=29.06 H=60.69 | avg T=29.25 H=62.62
+raw T=28.21 H=60.07 | avg T=29.23 H=62.54
+raw T=30.35 H=62.91 | avg T=29.19 H=62.55
+raw T=28.73 H=61.30 | avg T=29.19 H=62.27
+[MQTT] publish ok: {"temperature":29.19,"humidity":62.27,"temp_level":"normal","hum_level":"humid"}
+raw T=29.98 H=63.45 | avg T=29.31 H=62.33
+raw T=29.87 H=62.71 | avg T=29.30 H=62.22
+raw T=28.09 H=60.30 | avg T=29.15 H=62.12
+raw T=30.14 H=62.51 | avg T=29.27 H=61.96
+raw T=30.27 H=61.80 | avg T=29.50 H=61.64
+[MQTT] publish ok: {"temperature":29.50,"humidity":61.64,"temp_level":"normal","hum_level":"humid"}
+raw T=30.02 H=62.15 | avg T=29.47 H=61.79
+raw T=30.32 H=63.36 | avg T=29.60 H=62.06
+raw T=29.60 H=60.29 | avg T=29.74 H=62.08
+raw T=29.40 H=63.98 | avg T=29.64 H=62.18
+raw T=28.11 H=63.17 | avg T=29.58 H=62.37
+[MQTT] publish ok: {"temperature":29.58,"humidity":62.37,"temp_level":"normal","hum_level":"humid"}
+raw T=30.23 H=64.52 | avg T=29.60 H=62.48
+raw T=30.30 H=62.13 | avg T=29.65 H=62.42
+raw T=28.96 H=60.70 | avg T=29.73 H=62.46
+raw T=30.31 H=60.75 | avg T=29.75 H=62.28
+raw T=28.20 H=60.39 | avg T=29.54 H=62.14
+[MQTT] publish ok: {"temperature":29.54,"humidity":62.14,"temp_level":"normal","hum_level":"humid"}
+raw T=29.02 H=64.30 | avg T=29.44 H=62.36
+raw T=28.38 H=63.17 | avg T=29.25 H=62.34
+raw T=29.87 H=61.82 | avg T=29.28 H=62.49
+raw T=28.70 H=62.01 | avg T=29.21 H=62.30
+raw T=29.90 H=64.09 | avg T=29.39 H=62.39
+[MQTT] publish ok: {"temperature":29.39,"humidity":62.39,"temp_level":"normal","hum_level":"humid"}
+raw T=28.26 H=60.43 | avg T=29.19 H=61.98
+raw T=28.68 H=61.59 | avg T=29.03 H=61.92
+raw T=28.33 H=60.90 | avg T=28.96 H=61.94
+raw T=29.10 H=63.57 | avg T=28.84 H=62.23
+raw T=29.01 H=64.72 | avg T=28.92 H=62.66
+[MQTT] publish ok: {"temperature":28.92,"humidity":62.66,"temp_level":"normal","hum_level":"humid"}
+raw T=30.19 H=63.02 | avg T=29.04 H=62.53
+raw T=28.77 H=61.93 | avg T=29.08 H=62.41
+raw T=29.22 H=60.74 | avg T=29.02 H=62.30
+raw T=30.41 H=62.86 | avg T=29.19 H=62.39
+raw T=29.81 H=63.66 | avg T=29.18 H=62.34
+[MQTT] publish ok: {"temperature":29.18,"humidity":62.34,"temp_level":"normal","hum_level":"humid"}
+raw T=28.98 H=62.39 | avg T=29.25 H=62.54
+raw T=28.81 H=62.30 | avg T=29.26 H=62.61
+raw T=28.24 H=64.78 | avg T=29.25 H=63.00
+raw T=29.73 H=60.20 | avg T=29.32 H=62.66
+raw T=29.52 H=64.49 | avg T=29.37 H=62.64

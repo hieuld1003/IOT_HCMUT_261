@@ -1,0 +1,90 @@
+[HUM] level ok -> humid (63.8 %)
+raw T=28.42 H=63.81 | avg T=28.42 H=63.81
+AP IP address: 192.168.4.1
+raw T=28.89 H=60.96 | avg T=28.65 H=62.39
+raw T=28.13 H=62.09 | avg T=28.48 H=62.29
+raw T=30.19 H=62.06 | avg T=28.91 H=62.23
+raw T=29.59 H=63.90 | avg T=29.60 H=62.36
+raw T=29.89 H=61.73 | avg T=29.53 H=62.47
+raw T=29.88 H=63.41 | avg T=29.60 H=62.78
+raw T=28.19 H=61.50 | avg T=29.50 H=62.49
+raw T=28.85 H=63.56 | avg T=29.58 H=62.67
+raw T=30.44 H=64.90 | avg T=29.69 H=63.09
+raw T=30.91 H=64.17 | avg T=29.78 H=63.01
+raw T=30.11 H=61.69 | avg T=29.75 H=62.84
+raw T=29.44 H=63.08 | avg T=29.75 H=63.06
+raw T=29.26 H=60.46 | avg T=29.66 H=62.84
+raw T=30.33 H=64.16 | avg T=29.73 H=62.87
+raw T=28.37 H=63.73 | avg T=29.58 H=63.07
+raw T=30.65 H=64.92 | avg T=29.65 H=63.22
+raw T=30.22 H=64.19 | avg T=29.86 H=63.49
+raw T=30.70 H=61.34 | avg T=30.04 H=63.26
+raw T=30.24 H=64.10 | avg T=30.02 H=63.18
+raw T=29.17 H=60.32 | avg T=29.85 H=62.80
+raw T=28.42 H=61.58 | avg T=29.68 H=62.79
+raw T=28.91 H=63.00 | avg T=29.63 H=62.78
+raw T=28.93 H=60.58 | avg T=29.59 H=62.79
+raw T=30.06 H=62.24 | avg T=29.57 H=62.60
+Connecting to: HoaKhang
+raw T=30.07 H=62.74 | avg T=29.74 H=62.50
+raw T=28.13 H=60.14 | avg T=29.49 H=62.02
+raw T=30.02 H=64.79 | avg T=29.47 H=62.08
+raw T=30.17 H=63.37 | avg T=29.41 H=62.29
+raw T=29.51 H=61.11 | avg T=29.34 H=61.99
+WiFi connect failed! Back to AP.
+AP IP address: 192.168.4.1
+raw T=29.98 H=62.07 | avg T=29.42 H=62.16
+raw T=30.04 H=60.60 | avg T=29.58 H=62.06
+raw T=28.91 H=60.61 | avg T=29.58 H=61.83
+raw T=29.56 H=61.53 | avg T=29.65 H=61.92
+raw T=30.12 H=64.98 | avg T=29.65 H=62.19
+raw T=28.98 H=62.44 | avg T=29.54 H=62.16
+raw T=29.04 H=62.27 | avg T=29.63 H=62.38
+raw T=28.08 H=64.40 | avg T=29.44 H=62.34
+raw T=28.58 H=64.47 | avg T=29.28 H=62.45
+raw T=30.90 H=60.46 | avg T=29.42 H=62.38
+raw T=30.45 H=61.16 | avg T=29.47 H=62.29
+raw T=30.80 H=62.00 | avg T=29.54 H=62.43
+raw T=30.88 H=63.45 | avg T=29.74 H=62.72
+raw T=29.53 H=61.16 | avg T=29.74 H=62.68
+raw T=29.99 H=62.22 | avg T=29.72 H=62.40
+raw T=28.17 H=64.27 | avg T=29.64 H=62.59
+raw T=28.89 H=60.57 | avg T=29.63 H=62.42
+raw T=29.11 H=62.52 | avg T=29.73 H=62.23
+raw T=29.39 H=61.91 | avg T=29.81 H=61.97
+raw T=30.11 H=61.23 | avg T=29.73 H=62.05
+raw T=28.13 H=64.37 | avg T=29.50 H=62.37
+raw T=28.82 H=61.81 | avg T=29.30 H=62.35
+raw T=30.30 H=60.88 | avg T=29.24 H=62.09
+raw T=30.65 H=61.40 | avg T=29.36 H=62.12
+raw T=29.02 H=63.20 | avg T=29.26 H=62.22
+raw T=29.05 H=64.08 | avg T=29.35 H=62.20
+raw T=29.34 H=63.93 | avg T=29.39 H=62.53
+raw T=30.17 H=60.89 | avg T=29.50 H=62.37
+raw T=30.50 H=63.59 | avg T=29.61 H=62.54
+raw T=28.75 H=62.64 | avg T=29.47 H=62.68
+raw T=29.01 H=64.83 | avg T=29.56 H=62.72
+raw T=28.06 H=62.69 | avg T=29.49 H=62.81
+raw T=30.35 H=61.53 | avg T=29.49 H=62.88
+Connecting to: HoaKhang
+raw T=28.78 H=63.72 | avg T=29.30 H=63.11
+STA IP address: 192.168.100.11
+[NET] Internet ready
+[MQTT] connecting...
+raw T=30.06 H=60.12 | avg T=29.41 H=62.80
+[MQTT] connected
+[MQTT] publish ok: {"temperature":29.41,"humidity":62.80,"temp_level":"normal","hum_level":"humid"}
+raw T=30.40 H=62.19 | avg T=29.54 H=62.61
+raw T=28.79 H=64.34 | avg T=29.49 H=62.65
+raw T=29.50 H=60.06 | avg T=29.42 H=62.57
+AP off, station mode only
+raw T=29.10 H=61.51 | avg T=29.28 H=62.36
+raw T=28.56 H=63.09 | avg T=29.26 H=62.41
+[MQTT] publish ok: {"temperature":29.26,"humidity":62.41,"temp_level":"normal","hum_level":"humid"}
+raw T=28.63 H=64.63 | avg T=29.22 H=62.39
+raw T=30.86 H=64.45 | avg T=29.50 H=62.56
+raw T=29.48 H=64.79 | avg T=29.42 H=62.89
+raw T=30.43 H=63.51 | avg T=29.58 H=62.87
+raw T=30.44 H=63.87 | avg T=29.62 H=63.24
+[MQTT] publish ok: {"temperature":29.62,"humidity":63.24,"temp_level":"normal","hum_level":"humid"}
+raw T=28.36 H=61.91 | avg T=29.42 H=63.22
