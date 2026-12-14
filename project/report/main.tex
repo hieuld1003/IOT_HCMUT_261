@@ -1,0 +1,880 @@
+% !TeX encoding = UTF-8
+% ==============================================================================
+% HCMUT - Course Project Report Template (IoT - CO3037)
+% Converted 100% from Project/IoTReport_Template.docx
+% Compatible with BOTH pdfLaTeX (Overleaf default) AND XeLaTeX / LuaLaTeX
+% ==============================================================================
+\documentclass[12pt,a4paper]{article}
+
+% --- Engine & Fonts (Auto-detect pdfLaTeX vs XeLaTeX/LuaLaTeX) ----------------
+\usepackage{iftex}
+\iftutex
+  \usepackage{fontspec}
+  \IfFontExistsTF{Times New Roman}
+    {\setmainfont{Times New Roman}}
+    {\setmainfont{TeX Gyre Termes}}
+  \IfFontExistsTF{Arial}
+    {\setsansfont{Arial}}
+    {\setsansfont{TeX Gyre Heros}}
+  \IfFontExistsTF{Consolas}
+    {\setmonofont{Consolas}}
+    {\setmonofont{DejaVu Sans Mono}}
+\else
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1,T5]{fontenc}
+  \usepackage[english]{babel}
+  \usepackage{tgtermes}
+  \usepackage{tgheros}
+  \usepackage{tgcursor}
+  \usepackage{pmboxdraw}
+  \usepackage{newunicodechar}
+  \newunicodechar{°}{\textdegree}
+  \newunicodechar{–}{\textendash}
+  \newunicodechar{’}{'}
+  \newunicodechar{“}{\textquotedblleft}
+  \newunicodechar{”}{\textquotedblright}
+  \newunicodechar{…}{\textellipsis}
+  \newunicodechar{→}{\ensuremath{\rightarrow}}
+\fi
+
+% --- Match Word default body font size (13pt, docDefaults sz=26) -------------
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{13pt}{16.5pt}}
+\makeatother
+\normalsize
+
+% --- Page Geometry (A4: top/bottom/right = 2.0cm, left = 2.5cm) --------------
+\usepackage[
+  a4paper,
+  top=2.0cm,
+  bottom=2.0cm,
+  left=2.5cm,
+  right=2.0cm,
+  headheight=23pt,
+  headsep=0.4cm,
+  footskip=0.75cm
+]{geometry}
+
+% --- Core Packages ------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{tabularray}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\usepackage{enumitem}
+\usepackage{fancyvrb}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+% --- Color Palette (100% matched to IoTReport_Template.docx) ------------------
+\definecolor{DarkTeal}{HTML}{064E5B}
+\definecolor{PrimaryTeal}{HTML}{038192}
+\definecolor{GuidanceBg}{HTML}{EEF7F8}
+\definecolor{GuidanceText}{HTML}{3A5A60}
+\definecolor{GroupRowBg}{HTML}{E6F4F5}
+\definecolor{TableBorder}{HTML}{8FB8BD}
+\definecolor{PlaceholderRed}{HTML}{C0504D}
+\definecolor{MutedGray}{HTML}{666666}
+\definecolor{TocNoteGray}{HTML}{888888}
+\definecolor{CodeBg}{HTML}{F2F2F2}
+
+% ==============================================================================
+% METADATA & GROUP INFORMATION (Edit here; defaults match Word placeholders)
+% Replace \placeholder{...} with plain text when filling in your real info.
+% ==============================================================================
+\newcommand{\placeholder}[1]{\textcolor{PlaceholderRed}{#1}}
+
+\newcommand{\ProjectTitle}{\placeholder{[PROJECT TITLE IN CAPITAL LETTERS]}}
+\newcommand{\InstructorName}{Dr. Nguyễn Hòa Hưng}
+\newcommand{\ClassCode}{\placeholder{[ClassCode]}}
+\newcommand{\GroupCode}{\placeholder{[GroupCode]}}
+\newcommand{\ReportMonth}{\placeholder{[…]}}
+\newcommand{\ReportYear}{\placeholder{[20…]}}
+
+% Group Members (Cover Page & Task Assignment Table)
+\newcommand{\MemberOneName}{\placeholder{[Full name]}}
+\newcommand{\MemberOneID}{\placeholder{[Student ID]}}
+\newcommand{\MemberOneEmail}{\placeholder{[email]}@hcmut.edu.vn}
+\newcommand{\MemberOneTasks}{\placeholder{[E.g.: Modbus sensor node (T02), OTA (T14)]}}
+\newcommand{\MemberOneShare}{\placeholder{[…\%]}}
+
+\newcommand{\MemberTwoName}{\placeholder{[Full name]}}
+\newcommand{\MemberTwoID}{\placeholder{[Student ID]}}
+\newcommand{\MemberTwoEmail}{\placeholder{[email]}@hcmut.edu.vn}
+\newcommand{\MemberTwoTasks}{\placeholder{[…]}}
+\newcommand{\MemberTwoShare}{\placeholder{[…\%]}}
+
+\newcommand{\MemberThreeName}{\placeholder{[Full name]}}
+\newcommand{\MemberThreeID}{\placeholder{[Student ID]}}
+\newcommand{\MemberThreeEmail}{\placeholder{[email]}@hcmut.edu.vn}
+\newcommand{\MemberThreeTasks}{\placeholder{[…]}}
+\newcommand{\MemberThreeShare}{\placeholder{[…\%]}}
+
+% Submission Information
+\newcommand{\GitHubRepo}{\placeholder{[https://github.com/…]}}
+\newcommand{\VideoDemo}{\placeholder{[https://…]}}
+\newcommand{\CoreIOTDashboard}{\placeholder{[https://…]}}
+\newcommand{\SubmissionDate}{\placeholder{[dd/mm/yyyy]}}
+
+% Self-assessed score summary
+\newcommand{\TechScore}{\placeholder{[…]}}
+\newcommand{\AdvScore}{\placeholder{[…]}}
+
+% ==============================================================================
+% Paragraph, Header/Footer, Headings, TOC, Guidance Box, Tables
+% ==============================================================================
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\sloppy
+
+% --- Header & Footer ----------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{10pt}{12pt}\selectfont\color{MutedGray}Ho Chi Minh City University of Technology – VNU-HCM}
+\fancyhead[R]{\fontsize{10pt}{12pt}\selectfont\color{MutedGray}IoT Course Project Report – Group \GroupCode}
+\fancyfoot[C]{\fontsize{10pt}{12pt}\selectfont\color{MutedGray}Page \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{PrimaryTeal}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Headings (Heading 1: 16pt DarkTeal, Heading 2: 14pt PrimaryTeal, Heading 3: 13pt DarkTeal Bold Italic)
+\newcommand{\unnumberedchapter}[1]{%
+  \needspace{4\baselineskip}%
+  \vspace*{6pt}%
+  \phantomsection%
+  \addcontentsline{toc}{section}{#1}%
+  {\fontsize{16pt}{20pt}\selectfont\bfseries\color{DarkTeal}#1\par}%
+  \vspace{4pt}%
+}
+
+\newcommand{\chaptersection}[1]{%
+  \needspace{4\baselineskip}%
+  \vspace*{6pt}%
+  \refstepcounter{section}%
+  \setcounter{subsection}{0}%
+  \phantomsection%
+  \addcontentsline{toc}{section}{CHAPTER \thesection. #1}%
+  {\fontsize{16pt}{20pt}\selectfont\bfseries\color{DarkTeal}CHAPTER \thesection. #1\par}%
+  \vspace{4pt}%
+}
+
+\titleformat{\subsection}
+  {\fontsize{14pt}{17.5pt}\selectfont\bfseries\color{PrimaryTeal}}
+  {\thesubsection.}{0.45em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\fontsize{13pt}{16.5pt}\selectfont\bfseries\itshape\color{DarkTeal}}
+  {\thesubsubsection.}{0.45em}{}
+\titlespacing*{\subsubsection}{0pt}{7pt}{4pt}
+
+% --- Table of Contents Styling ------------------------------------------------
+\setcounter{tocdepth}{3}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\fontsize{12pt}{15pt}\selectfont\bfseries}
+\renewcommand{\cftsecpagefont}{\fontsize{12pt}{15pt}\selectfont\bfseries}
+\renewcommand{\cftsubsecfont}{\fontsize{12pt}{15pt}\selectfont}
+\renewcommand{\cftsubsecpagefont}{\fontsize{12pt}{15pt}\selectfont}
+\renewcommand{\cftsubsubsecfont}{\fontsize{12pt}{15pt}\selectfont}
+\renewcommand{\cftsubsubsecpagefont}{\fontsize{12pt}{15pt}\selectfont}
+\renewcommand{\cftsubsecaftersnum}{.}
+\renewcommand{\cftsubsubsecaftersnum}{.}
+\setlength{\cftbeforesecskip}{3pt}
+\setlength{\cftbeforesubsecskip}{1.5pt}
+\setlength{\cftbeforesubsubsecskip}{1pt}
+\setlength{\cftsubsecnumwidth}{2.5em}
+\setlength{\cftsubsubsecnumwidth}{3.3em}
+
+% --- Guidance Callout Box -----------------------------------------------------
+\newtcolorbox{guidance}{
+  breakable,
+  enhanced,
+  colback=GuidanceBg,
+  frame hidden,
+  borderline west={3pt}{0pt}{PrimaryTeal},
+  sharp corners,
+  boxrule=0pt,
+  left=8pt,
+  right=6pt,
+  top=5pt,
+  bottom=5pt,
+  before skip=4pt,
+  after skip=6pt,
+  fontupper=\fontsize{11pt}{14.2pt}\selectfont\itshape\color{GuidanceText},
+  before upper={{\fontsize{11pt}{14pt}\selectfont\bfseries\itshape\textcolor{PrimaryTeal}{Guidance}}\par\vspace{2pt}}
+}
+
+% --- Code / Directory Tree Block ----------------------------------------------
+\newtcolorbox{codeblock}{
+  breakable,
+  enhanced,
+  colback=CodeBg,
+  frame hidden,
+  sharp corners,
+  boxrule=0pt,
+  left=6pt,
+  right=6pt,
+  top=4pt,
+  bottom=4pt,
+  before skip=4pt,
+  after skip=4pt
+}
+
+% --- Captions & Content Placeholders ------------------------------------------
+\newcommand{\tablecaption}[1]{%
+  \needspace{7\baselineskip}%
+  \vspace{4pt}%
+  {\centering\fontsize{11pt}{14pt}\selectfont\itshape #1\par}%
+  \nopagebreak[4]%
+  \vspace{2pt}%
+  \nopagebreak[4]%
+}
+
+\newcommand{\figureplaceholder}[1]{%
+  \needspace{4\baselineskip}%
+  \vspace{6pt}%
+  {\centering\placeholder{[Insert figure here]}\par}%
+  \nopagebreak[4]%
+  \vspace{2pt}%
+  {\centering\fontsize{11pt}{14pt}\selectfont\itshape #1\par}%
+  \vspace{6pt}%
+}
+
+\newcommand{\contentplaceholder}{%
+  \placeholder{[Content]}\par%
+}
+
+% --- Tabularray Global Setup (suppress auto-captions in longtblr) -------------
+\DefTblrTemplate{caption}{default}{}
+\DefTblrTemplate{capcont}{default}{}
+\DefTblrTemplate{contfoot-text}{default}{}
+\DefTblrTemplate{conthead-text}{default}{}
+\DefTblrTemplate{firsthead}{default}{}
+\DefTblrTemplate{middlehead}{default}{}
+\DefTblrTemplate{lasthead}{default}{}
+\DefTblrTemplate{firstfoot}{default}{}
+\DefTblrTemplate{middlefoot}{default}{}
+\DefTblrTemplate{lastfoot}{default}{}
+
+% ==============================================================================
+\begin{document}
+
+% ==============================================================================
+% COVER PAGE
+% ==============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  {\bfseries VIETNAM NATIONAL UNIVERSITY – HO CHI MINH CITY\par}
+  \vspace{2pt}
+  {\bfseries HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY\par}
+  \vspace{2pt}
+  {\bfseries FACULTY OF COMPUTER SCIENCE AND ENGINEERING\par}
+
+  \vspace{24pt}
+  \includegraphics[width=5.12cm]{assets/hcmut_logo.png}\par
+
+  \vspace{26pt}
+  {\fontsize{18pt}{22pt}\selectfont\bfseries\color{DarkTeal} COURSE PROJECT REPORT\par}
+  \vspace{4pt}
+  {\fontsize{14pt}{18pt}\selectfont\bfseries\color{PrimaryTeal} COURSE: INTERNET OF THINGS (IoT)\par}
+
+  \vspace{22pt}
+  {\bfseries PROJECT TOPIC\par}
+  \vspace{4pt}
+  {\fontsize{16pt}{20pt}\selectfont\bfseries \ProjectTitle\par}
+
+  \vspace{26pt}
+  {Instructor: \InstructorName\par}
+  \vspace{4pt}
+  {Class: \ClassCode \hspace{1.2em}–\hspace{1.2em} Group: \GroupCode\par}
+  \vspace{12pt}
+
+  \begin{tblr}{
+    width=\textwidth,
+    colspec={|X[0.70,c,m]|X[3.554,l,m]|X[1.70,c,m]|X[3.40,l,m]|},
+    hlines={0.4pt, TableBorder},
+    vlines={0.4pt, TableBorder},
+    cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+    row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+    leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+  }
+    No. & Full name & Student ID & Email \\
+    1 & \MemberOneName   & \MemberOneID   & \MemberOneEmail   \\
+    2 & \MemberTwoName   & \MemberTwoID   & \MemberTwoEmail   \\
+    3 & \MemberThreeName & \MemberThreeID & \MemberThreeEmail \\
+  \end{tblr}
+
+  \vfill
+  {\bfseries Ho Chi Minh City, \ReportMonth\ \ReportYear\par}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ==============================================================================
+% FRONT MATTER: SUBMISSION INFORMATION, TASK ASSIGNMENT, SELF-ASSESSMENT
+% ==============================================================================
+\unnumberedchapter{SUBMISSION INFORMATION}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[3.00,l,m]|X[6.354,l,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  Item & Link / Information \\
+  GitHub repository & \GitHubRepo \\
+  Video demo & \VideoDemo \\
+  CoreIOT dashboard (public link, if any) & \CoreIOTDashboard \\
+  Submission date & \SubmissionDate \\
+\end{tblr}
+
+\vspace{8pt}
+\unnumberedchapter{TASK ASSIGNMENT TABLE}
+
+\begin{guidance}
+List the specific tasks each member was responsible for (linked to technology element codes where applicable) and their contribution percentage. The group’s contributions must total 100\%. This table is used to adjust individual scores and serves as the basis for the oral examination.
+\end{guidance}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[0.70,c,m]|X[2.60,l,m]|X[1.40,c,m]|X[3.454,l,m]|X[1.20,c,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  No. & Full name & Student ID & Assigned tasks & Share \\
+  1 & \MemberOneName   & \MemberOneID   & \MemberOneTasks   & \MemberOneShare   \\
+  2 & \MemberTwoName   & \MemberTwoID   & \MemberTwoTasks   & \MemberTwoShare   \\
+  3 & \MemberThreeName & \MemberThreeID & \MemberThreeTasks & \MemberThreeShare \\
+\end{tblr}
+
+\vspace{8pt}
+\unnumberedchapter{TECHNOLOGY ELEMENT SELF-ASSESSMENT TABLE}
+
+\begin{guidance}
+Mark the elements your group has implemented, stating the report section where each is presented and the evidence (timestamp in the demo video, images, source code links). The lecturer grades based on this table; elements without evidence will not earn points.\par
+\vspace{2pt}
+Technology score: maximum 8 points; advanced feature score: maximum 1 point.
+\end{guidance}
+
+\tablecaption{Table A. Technology elements (maximum 8 points)}
+
+\begin{longtblr}{
+  width=\textwidth,
+  colspec={|X[0.65,c,m]|X[3.454,l,m]|X[0.80,c,m]|X[1.30,c,m]|X[1.35,l,m]|X[1.80,l,m]|},
+  rowhead=1,
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  ID & Technology element & Pts & Done? & Report section & Evidence \\
+  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=l} Group 1 – Sensors & & & & & \\
+  T01 & Sensor using the I2C interface on Tasmota & 0.5 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  T02 & Sensor using the Modbus RS485 interface & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  T03 & Sensor connected to another device via BLE & 1.5 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=l} Group 2 – On-device Artificial Intelligence (TinyML) & & & & & \\
+  T04 & Information inferred by AI (TinyML running on the device) & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  T05 & Tooling for data collection, training and exporting a TinyML model & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=l} Group 3 – Local Communication and Interfaces & & & & & \\
+  T06 & Wireless communication using ESP-NOW & 1.5 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  T07 & On-device web server (self-implemented – local display and control) & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=l} Group 4 – Local IoT Gateway & & & & & \\
+  T08 & IoT Gateway implemented on a PC (or Raspberry Pi): aggregates data, sends it to CoreIOT, receives control commands from CoreIOT and distributes them to devices on the local network & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  T09 & AI function running on the local IoT Gateway to analyze data, detect events and send the results to the server & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  T10 & Monitoring and control interface on the local IoT Gateway & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=l} Group 5 – CoreIOT Platform & & & & & \\
+  T11 & Using templates to develop the application, design dashboards, and monitor and control remotely & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  T12 & Using RuleChain to develop smart features & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  T13 & Sending alert notifications when data exceeds a threshold & 0.5 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  T14 & OTA firmware updates for devices & 2.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  T15 & IoT Gateway on CoreIOT synchronized with the local IoT Gateway & 2.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+\end{longtblr}
+
+\tablecaption{Table B. Advanced features (maximum 1 point)}
+
+\begin{longtblr}{
+  width=\textwidth,
+  colspec={|X[0.65,c,m]|X[3.454,l,m]|X[0.80,c,m]|X[1.30,c,m]|X[1.35,l,m]|X[1.80,l,m]|},
+  rowhead=1,
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  ID & Advanced feature & Pts & Done? & Report section & Evidence \\
+  N01 & Virtual assistant – LLM & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
+  N02 & Voice – Audio & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
+  N03 & LVGL-based display & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
+  N04 & AI running on the device GPU & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
+  N05 & Custom-designed mobile app & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
+  N06 & Custom-designed dashboard able to detect and record events & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
+  N07 & Self-deployed ThingsBoard on a local machine & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
+\end{longtblr}
+
+\vspace{4pt}
+\textbf{Total self-assessed score:} Technology: \TechScore/8 \hspace{0.8em}–\hspace{0.8em} Advanced: \AdvScore/1\par
+
+% ==============================================================================
+% TABLE OF CONTENTS
+% ==============================================================================
+\newpage
+\unnumberedchapter{TABLE OF CONTENTS}
+\makeatletter
+\@starttoc{toc}
+\makeatother
+\vspace{4pt}
+{\fontsize{10pt}{12pt}\selectfont\itshape\color{TocNoteGray}(Compile twice to refresh the table of contents and page numbers.)\par}
+
+% ==============================================================================
+% LIST OF ABBREVIATIONS
+% ==============================================================================
+\newpage
+\unnumberedchapter{LIST OF ABBREVIATIONS}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[2.20,l,m]|X[7.154,l,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  Abbreviation & Meaning \\
+  BLE & Bluetooth Low Energy \\
+  OTA & Over-The-Air (remote firmware update) \\
+  TinyML & Tiny Machine Learning \\
+  \placeholder{[…]} & \placeholder{[…]} \\
+\end{tblr}
+
+% ==============================================================================
+% CHAPTER 1. INTRODUCTION
+% ==============================================================================
+\newpage
+\chaptersection{INTRODUCTION}
+
+\begin{guidance}
+This chapter answers the questions: What is the problem? Why does it need to be solved? What can your group’s system do? Recommended length: 3–5 pages.\par
+\vspace{2pt}
+Mandatory: \textbf{at least 5 quality references} (scientific papers, official technical documentation, statistical reports, similar commercial products), cited in the text as [1], [2]…
+\end{guidance}
+
+\subsection{Problem Statement}
+\begin{guidance}
+Describe the real-world context and the problem to be solved, the target users and their specific needs. Include supporting data (with citations) to show that the problem is real and significant.\par
+\vspace{2pt}
+Example: “According to [1], …\% of urban flooding occurs … leading to …; current solutions such as [2], [3] are limited in …”.
+\end{guidance}
+\contentplaceholder
+
+\subsection{Related Solutions}
+\begin{guidance}
+Briefly survey 2–4 similar systems/products/studies: main functions, technologies used, strengths and weaknesses. Conclude with a remark on the gap your project aims to address.\par
+\vspace{2pt}
+A comparison table may be used to highlight what sets your project apart.
+\end{guidance}
+\contentplaceholder
+
+\subsection{Project Objectives}
+\begin{guidance}
+State the overall objective and specific, measurable objectives (e.g., alert latency under 5 seconds, recognition accuracy above 90\%, a system of 3 sensor nodes…). These objectives will be verified in Chapter 4.
+\end{guidance}
+\contentplaceholder
+
+\subsection{Proposed System Features}
+\begin{guidance}
+This is the \textbf{most important} part of Chapter 1. List all system features, each with an identifier (F01, F02…) to be referenced throughout the report.\par
+\vspace{2pt}
+Each feature must be described clearly, specifically and verifiably. Avoid vague descriptions such as “smart monitoring”; write instead “Measure temperature and humidity every 10 seconds, display them on the dashboard and raise an alert when the temperature exceeds 35 °C”.
+\end{guidance}
+
+\tablecaption{Table 1.1. List of system features}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[0.80,c,m]|X[5.254,l,m]|X[1.80,l,m]|X[1.50,c,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  Code & Feature description & Implementing device & Priority \\
+  F01 & \placeholder{[Specific feature description]} & \placeholder{[Node 1]} & \placeholder{[Required]} \\
+  F02 & \placeholder{[…]} & \placeholder{[Gateway]} & \placeholder{[Required]} \\
+  F03 & \placeholder{[…]} & \placeholder{[CoreIOT]} & \placeholder{[Extension]} \\
+\end{tblr}
+
+\subsection{Scope and Limitations}
+\begin{guidance}
+State clearly what the system will and will not do within the scope of the project (e.g., tested only in the lab, solar battery power not considered…).
+\end{guidance}
+\contentplaceholder
+
+\subsection{Report Structure}
+\placeholder{[Summarize the following chapters in one paragraph.]}\par
+
+% ==============================================================================
+% CHAPTER 2. SYSTEM ANALYSIS
+% ==============================================================================
+\newpage
+\chaptersection{SYSTEM ANALYSIS}
+
+\begin{guidance}
+This chapter turns the features in Section 1.4 into a system architecture and technology choices. Every technology choice must be \textbf{mapped to the technology element list T01–T15, N01–N07} in the project announcement.\par
+\vspace{2pt}
+If a technology outside the list is used, dedicate a section to describing it (Section 2.5).
+\end{guidance}
+
+\subsection{Overall Architecture}
+\begin{guidance}
+Draw a block diagram of the whole system: device nodes, IoT Gateway, CoreIOT server, users (dashboard, mobile). Clearly show the direction of the data flow (telemetry) and the control flow (RPC/command), and the protocol on each link (I2C, RS485, BLE, ESP-NOW, Wi-Fi, MQTT, HTTP…).\par
+\vspace{2pt}
+State whether your group chose the direct connection model, the IoT Gateway model or a combination, and explain why.
+\end{guidance}
+\figureplaceholder{Figure 2.1. Overall system architecture}
+
+\subsection{Functional Decomposition}
+\begin{guidance}
+Decompose each feature F0x into sub-functions (acquisition, processing, transmission, storage, display, control). A tree-style functional decomposition diagram or a use case diagram may be used.
+\end{guidance}
+\figureplaceholder{Figure 2.2. Functional decomposition diagram}
+
+\subsection{Feature Layers}
+\begin{guidance}
+Analyze the system layer by layer. For each layer, present: requirements, candidate technology options, the chosen option and the rationale (comparing cost, latency, range, energy, complexity…).
+\end{guidance}
+
+\subsubsection{Sensor Layer}
+\begin{guidance}
+Sensor types, measured quantities, interfaces (I2C on Tasmota – T01, Modbus RS485 – T02, BLE – T03), sampling rate, accuracy.
+\end{guidance}
+\contentplaceholder
+
+\subsubsection{Communication Layer}
+\begin{guidance}
+Communication between devices (ESP-NOW – T06, BLE…) and between devices/gateway and CoreIOT (MQTT, HTTP). Describe the packet format, MQTT topics, and the JSON structure of telemetry/attributes/RPC.
+\end{guidance}
+\contentplaceholder
+
+\subsubsection{IoT Gateway Layer}
+\begin{guidance}
+Hardware platform (PC/Raspberry Pi), data aggregation and command distribution (T08), local interface (T10), synchronization mechanism with the Gateway on CoreIOT (T15).
+\end{guidance}
+\contentplaceholder
+
+\subsubsection{Artificial Intelligence Layer}
+\begin{guidance}
+The AI task to be solved (classification, anomaly detection, forecasting…), where the model runs (on the device – T04, on the Gateway – T09, on a GPU – N04), input/output data, training tools (T05).
+\end{guidance}
+\contentplaceholder
+
+\subsubsection{Application Layer and CoreIOT Platform}
+\begin{guidance}
+Device profile, template, dashboard (T11), RuleChain (T12), notification (T13), OTA (T14); mobile app, custom dashboard (N05, N06), virtual assistant (N01)… if any.
+\end{guidance}
+\contentplaceholder
+
+\subsection{Feature – Technology Element Mapping}
+\begin{guidance}
+This table links Chapter 1 to the grading scheme. Each feature F0x is mapped to one or more technology element codes; conversely, each technology element claimed for grading must serve at least one specific feature.
+\end{guidance}
+
+\tablecaption{Table 2.1. Mapping of features to technology elements}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[0.90,c,m]|X[3.354,l,m]|X[1.90,c,m]|X[3.20,l,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  Feature & Short description & Technology codes & Device / Component \\
+  F01 & \placeholder{[…]} & \placeholder{[T02, T06]} & \placeholder{[Node 1 → Gateway]} \\
+  F02 & \placeholder{[…]} & \placeholder{[T08, T15]} & \placeholder{[PC Gateway]} \\
+  F03 & \placeholder{[…]} & \placeholder{[T12, T13]} & \placeholder{[CoreIOT RuleChain]} \\
+\end{tblr}
+
+\subsection{New Technologies (if any)}
+\begin{guidance}
+If a technology outside the list is used (e.g., LoRa, Zigbee, Matter, Node-RED…), describe its operating principle, the reason for choosing it and its role in the system, with citations.
+\end{guidance}
+\placeholder{[Content, or write “Not used”]}\par
+
+\subsection{Hardware List}
+
+\tablecaption{Table 2.2. Hardware list}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[0.70,c,m]|X[3.054,l,m]|X[2.00,l,m]|X[1.10,c,m]|X[2.50,l,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  No. & Device / Component & Interface & Qty & Role in the system \\
+  1 & YoloUNO (ESP32-S3) & Wi-Fi, BLE & \placeholder{[…]} & \placeholder{[Sensor node / Gateway]} \\
+  2 & \placeholder{[Sensor …]} & \placeholder{[I2C / RS485]} & \placeholder{[…]} & \placeholder{[…]} \\
+  3 & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} \\
+\end{tblr}
+
+% ==============================================================================
+% CHAPTER 3. SYSTEM IMPLEMENTATION
+% ==============================================================================
+\newpage
+\chaptersection{SYSTEM IMPLEMENTATION}
+
+\begin{guidance}
+Present the implementation of each component analyzed in Chapter 2 and \textbf{the results achieved for each part} (circuit photos, dashboard screenshots, logs, key code excerpts).\par
+\vspace{2pt}
+Include only short, important code excerpts (configuration, core processing); the full source code belongs on GitHub. Each section should state the related technology element codes, e.g., “3.2.1. Water level node (T02, T06)”.
+\end{guidance}
+
+\subsection{Hardware and Wiring Diagrams}
+\begin{guidance}
+Wiring diagram of each node (GPIO pins, power supply, RS485 converter…) and photos of the actual hardware.
+\end{guidance}
+\contentplaceholder
+\figureplaceholder{Figure 3.1. Wiring diagram and photo of node \placeholder{[…]}}
+
+\subsection{Device Firmware}
+\begin{guidance}
+Present each node in its own subsection: development environment (Arduino/PlatformIO/ESP-IDF/Tasmota), flowchart or state machine, main tasks (FreeRTOS tasks if any), and how it connects to CoreIOT or the Gateway. If Tasmota is used (T01), present the template and rule configuration and the data received.
+\end{guidance}
+
+\subsubsection{Node [[node name]] ([[technology code]])}
+\contentplaceholder
+
+\subsubsection{On-device Web Server (T07)}
+\begin{guidance}
+The web interface implemented by your group, its local display/control functions, and screenshots.
+\end{guidance}
+\contentplaceholder
+
+\subsection{Device-to-Device Communication}
+\begin{guidance}
+Implementation of BLE (T03) and ESP-NOW (T06): pairing, packet structure, acknowledgement/retransmission mechanism. Provide send/receive logs as evidence.
+\end{guidance}
+\contentplaceholder
+
+\subsection{IoT Gateway}
+\begin{guidance}
+Languages and libraries used; data aggregation flow and upload to CoreIOT; receiving commands from CoreIOT and distributing them to devices (T08); AI on the Gateway (T09); local monitoring and control interface (T10); synchronization with the Gateway on CoreIOT (T15).
+\end{guidance}
+\contentplaceholder
+
+\subsection{Artificial Intelligence}
+\begin{guidance}
+Present the full pipeline: data collection (number of samples, number of classes, labeling method) → preprocessing → training (tools, model architecture) → evaluation (accuracy, confusion matrix) → export and deployment to the device (model size, inference time). Corresponds to T04, T05, T09, N04.
+\end{guidance}
+
+\subsubsection{Data Collection and Preparation}
+\contentplaceholder
+
+\subsubsection{Model Training and Evaluation}
+\contentplaceholder
+
+\subsubsection{Model Deployment}
+\contentplaceholder
+
+\subsection{CoreIOT Platform}
+\begin{guidance}
+Each subsection must include screenshots of the configuration and of the system actually working.
+\end{guidance}
+
+\subsubsection{Device Profile, Template and Dashboard (T11)}
+\contentplaceholder
+
+\subsubsection{RuleChain (T12) and Notification Alerts (T13)}
+\begin{guidance}
+Include a screenshot of the RuleChain, and explain each processing node, the trigger conditions, the alert thresholds and the notifications received.
+\end{guidance}
+\contentplaceholder
+
+\subsubsection{OTA Firmware Update (T14)}
+\begin{guidance}
+The process of packaging and uploading firmware to CoreIOT, assigning it to devices, and the device download and update process; logs and firmware versions before/after the update.
+\end{guidance}
+\contentplaceholder
+
+\subsection{Advanced Features}
+\begin{guidance}
+Present the features N01–N07 your group has implemented (if any). If none, write “Not implemented”.
+\end{guidance}
+\contentplaceholder
+
+% ==============================================================================
+% CHAPTER 4. SYSTEM MEASUREMENT AND TESTING
+% ==============================================================================
+\newpage
+\chaptersection{SYSTEM MEASUREMENT AND TESTING}
+
+\begin{guidance}
+This chapter verifies the objectives in Section 1.3 with actual measurement data, rather than simply stating that “the system works well”. Each measurement should be repeated several times, reporting the mean, minimum and maximum values.
+\end{guidance}
+
+\subsection{Test Environment and Scenarios}
+\begin{guidance}
+Describe the test space, number of devices, distances and network conditions; list the scenarios (e.g., continuous 24-hour operation, Wi-Fi disconnection, simulated threshold violations…).
+\end{guidance}
+\contentplaceholder
+
+\subsection{Measurement Results}
+\begin{guidance}
+Suggested metrics: end-to-end latency (sensor → dashboard), control latency (dashboard → device), packet loss rate (ESP-NOW, BLE), transmission range, AI model accuracy and inference time, OTA update time, alert response time, power consumption. Present them in tables with charts.
+\end{guidance}
+
+\tablecaption{Table 4.1. Summary of measurement results}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[0.70,c,m]|X[3.054,l,m]|X[1.30,c,m]|X[1.50,c,m]|X[1.30,c,m]|X[1.50,c,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  No. & Metric & No. of trials & Mean & Min / Max & Target \\
+  1 & Sensor → dashboard latency (ms) & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[< …]} \\
+  2 & ESP-NOW packet loss (\%)        & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[< …]} \\
+  3 & AI model accuracy (\%)           & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[> …]} \\
+  4 & OTA update time (s)              & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]}   \\
+\end{tblr}
+
+\figureplaceholder{Figure 4.1. Chart of \placeholder{[…]}}
+
+\subsection{Evaluation}
+\begin{guidance}
+Compare the results with the objectives, explain why any targets were not met, and describe the errors encountered during testing and how they were resolved.
+\end{guidance}
+\contentplaceholder
+
+% ==============================================================================
+% CHAPTER 5. CONCLUSION AND FUTURE WORK
+% ==============================================================================
+\newpage
+\chaptersection{CONCLUSION AND FUTURE WORK}
+
+\subsection{Achieved Results}
+\begin{guidance}
+Summarize the features completed against those proposed in Section 1.4 (a table may be used: Feature – Status Completed/Partial/Not implemented).
+\end{guidance}
+\contentplaceholder
+
+\subsection{Limitations}
+\begin{guidance}
+Honestly present the limitations in terms of technique, test scale and stability.
+\end{guidance}
+\contentplaceholder
+
+\subsection{Future Work}
+\begin{guidance}
+Propose feasible, specific directions for further development (e.g., adding battery power, scaling up the number of nodes, field deployment…).
+\end{guidance}
+\contentplaceholder
+
+% ==============================================================================
+% CHAPTER 6. SOURCE CODE USER GUIDE
+% ==============================================================================
+\newpage
+\chaptersection{SOURCE CODE USER GUIDE}
+
+\begin{guidance}
+The content of this chapter must be consistent with the README.md file on GitHub. Goal: someone else should be able to install and run the system on their own just by following the instructions.
+\end{guidance}
+
+\subsection{Repository Link and Directory Structure}
+Source code repository: \GitHubRepo\par
+
+\begin{codeblock}
+\begin{Verbatim}[fontsize=\fontsize{10pt}{10.5pt}\selectfont]
+iot-project/
+├── firmware/
+│   ├── node_sensor/      # Sensor node firmware
+│   └── node_actuator/    # Actuator node firmware
+├── gateway/              # IoT Gateway source code (PC / Raspberry Pi)
+├── ai/                   # Data, training notebooks, exported models
+├── coreiot/              # Exported dashboard and RuleChain files (JSON)
+├── docs/                 # Images, diagrams
+└── README.md
+\end{Verbatim}
+\end{codeblock}
+
+{\fontsize{11pt}{14pt}\selectfont\itshape\color{MutedGray}(The structure above is for reference only; adapt it to your actual project.)\par}
+
+\subsection{Environment Requirements}
+\begin{guidance}
+Required hardware; software and versions (PlatformIO/Arduino IDE, Python, libraries…).
+\end{guidance}
+\contentplaceholder
+
+\subsection{Installation and Configuration}
+\begin{guidance}
+Steps to clone, install libraries, configure Wi-Fi and the device access tokens on CoreIOT, and import the dashboard and RuleChain. \textbf{Do not push real passwords or tokens to GitHub} – use sample configuration files (e.g., config.example.h, .env.example).
+\end{guidance}
+\contentplaceholder
+
+\subsection{Build, Flash and Run}
+\begin{guidance}
+Commands to build/flash the firmware and start the Gateway, the order in which to power on devices, and how to check that the system works correctly.
+\end{guidance}
+
+\begin{codeblock}
+\begin{Verbatim}[fontsize=\fontsize{10pt}{12.5pt}\selectfont]
+# Example
+pio run -e yolo_uno -t upload
+python gateway/main.py --config gateway/config.yaml
+\end{Verbatim}
+\end{codeblock}
+
+% ==============================================================================
+% REFERENCES
+% ==============================================================================
+\newpage
+\unnumberedchapter{REFERENCES}
+
+\begin{guidance}
+At least \textbf{5 references}, formatted in IEEE style and numbered in order of appearance in the report. For online sources, give the URL and access date. Avoid using personal blogs or forums as primary sources.
+\end{guidance}
+
+{\fontsize{12pt}{15pt}\selectfont
+\begin{list}{}{\setlength{\leftmargin}{2.2em}\setlength{\labelwidth}{1.8em}\setlength{\labelsep}{0.4em}\setlength{\itemsep}{4pt}\setlength{\parsep}{0pt}}
+  \item[{[1]}] A. Author, B. Author, “Title of paper,” Journal Name, vol. x, no. y, pp. 1–10, 2024.
+  \item[{[2]}] Espressif Systems, “ESP-NOW,” ESP-IDF Programming Guide. [Online]. Available: \href{https://docs.espressif.com/}{https://docs.espressif.com/…} (accessed: dd/mm/yyyy).
+  \item[{[3]}] \placeholder{[…]}
+  \item[{[4]}] \placeholder{[…]}
+  \item[{[5]}] \placeholder{[…]}
+\end{list}
+}
+
+% ==============================================================================
+% APPENDIX
+% ==============================================================================
+\newpage
+\unnumberedchapter{APPENDIX}
+
+\begin{guidance}
+Supplementary material (if any): detailed data tables, full configurations, additional screenshots, and a declaration of the extent of AI tool use during the project.
+\end{guidance}
+\contentplaceholder
+
+\end{document}

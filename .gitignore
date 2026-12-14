@@ -1,5 +1,7 @@
 .pio/
-.vscode/
+.vscode/*
+!/.vscode/settings.json
+!/project/report/.vscode/settings.json
 *.pyc
 __pycache__/
 .DS_Store
