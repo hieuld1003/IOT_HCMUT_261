@@ -8,3 +8,6 @@ __pycache__/
 secrets.h
 token.txt
 *_working/
+
+# Local Claude Code settings
+.claude/settings.local.json

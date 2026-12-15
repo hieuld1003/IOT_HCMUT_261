@@ -29,4 +29,4 @@
 
 - Không push các file sinh ra khi build (`*.pdf`, `*.aux`, `*.log`, `*.toc`, `*.out`, `*.synctex.gz`...) — đã được `.gitignore` tự động bỏ qua.
 - Chỉ push `main.tex`, `assets/`, `README.md` và `.vscode/settings.json` (khi có chỉnh cấu hình chung).
-- Khi nộp báo cáo cuối kỳ, xuất `main.pdf` và đổi tên thành `[ClassCode]_[GroupCode]_IoTReport.pdf`.
+- Khi nộp báo cáo cuối kỳ, xuất `main.pdf` và đổi tên thành `[ClassCode]_IoTReport.pdf`.
