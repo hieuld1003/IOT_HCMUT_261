@@ -1,8 +1,8 @@
 % !TeX encoding = UTF-8
 % ==============================================================================
-% HCMUT - Course Project Report Template (IoT - CO3037)
-% Converted 100% from Project/IoTReport_Template.docx
-% Compatible with BOTH pdfLaTeX (Overleaf default) AND XeLaTeX / LuaLaTeX
+% HCMUT - Course Project Report (IoT - CO3037)
+% Smart Car Parking System with Hybrid Slot Guidance, ANPR, and CoreIOT Integration
+% Compatible with BOTH XeLaTeX (recommended) AND pdfLaTeX
 % ==============================================================================
 \documentclass[12pt,a4paper]{article}
 
@@ -57,6 +57,7 @@
 
 % --- Core Packages ------------------------------------------------------------
 \usepackage{graphicx}
+\usepackage{amsmath}
 \usepackage{xcolor}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
@@ -67,9 +68,11 @@
 \usepackage{enumitem}
 \usepackage{fancyvrb}
 \usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
 \usepackage[hidelinks]{hyperref}
 
-% --- Color Palette (100% matched to IoTReport_Template.docx) ------------------
+% --- Color Palette (matched to IoTReport_Template.docx) -----------------------
 \definecolor{DarkTeal}{HTML}{064E5B}
 \definecolor{PrimaryTeal}{HTML}{038192}
 \definecolor{GuidanceBg}{HTML}{EEF7F8}
@@ -80,14 +83,17 @@
 \definecolor{MutedGray}{HTML}{666666}
 \definecolor{TocNoteGray}{HTML}{888888}
 \definecolor{CodeBg}{HTML}{F2F2F2}
+\definecolor{TodoBg}{HTML}{FFF8F7}
+\definecolor{DiagLight}{HTML}{F3FAFB}
+\definecolor{DiagAccent}{HTML}{E0F2F4}
 
 % ==============================================================================
-% METADATA & GROUP INFORMATION (Edit here; defaults match Word placeholders)
-% Replace \placeholder{...} with plain text when filling in your real info.
+% METADATA & GROUP INFORMATION
+% Remaining user inputs are highlighted in red with \placeholder{...}.
 % ==============================================================================
-\newcommand{\placeholder}[1]{\textcolor{PlaceholderRed}{#1}}
+\newcommand{\placeholder}[1]{\textcolor{PlaceholderRed}{\textbf{#1}}}
 
-\newcommand{\ProjectTitle}{\placeholder{[PROJECT TITLE IN CAPITAL LETTERS]}}
+\newcommand{\ProjectTitle}{SMART CAR PARKING SYSTEM WITH HYBRID SLOT GUIDANCE, ANPR, AND COREIOT INTEGRATION}
 \newcommand{\InstructorName}{Dr. Nguyễn Hòa Hưng}
 \newcommand{\ClassCode}{CC01}
 \newcommand{\ReportMonth}{December}
@@ -95,41 +101,40 @@
 
 % Group Members (Cover Page & Task Assignment Table)
 \newcommand{\MemberOneName}{Đoàn Quang Đăng}
-\newcommand{\MemberOneID}{}
-\newcommand{\MemberOneEmail}{\placeholder{[email]}@hcmut.edu.vn}
-\newcommand{\MemberOneTasks}{\placeholder{[E.g.: Modbus sensor node (T02), OTA (T14)]}}
-\newcommand{\MemberOneShare}{100\%}
+\newcommand{\MemberOneID}{2352249}
+\newcommand{\MemberOneEmail}{dang.doanok@hcmut.edu.vn}
+\newcommand{\MemberOneTasks}{Hardware wiring, 3-node ESP32-S3 (YoloUNO) PlatformIO firmware, and ESP-NOW wireless communication (T06)}
+\newcommand{\MemberOneShare}{33\%}
 
 \newcommand{\MemberTwoName}{Lương Đức Hiếu}
 \newcommand{\MemberTwoID}{2352324}
-\newcommand{\MemberTwoEmail}{\placeholder{[email]}@hcmut.edu.vn}
-\newcommand{\MemberTwoTasks}{\placeholder{[…]}}
-\newcommand{\MemberTwoShare}{100\%}
+\newcommand{\MemberTwoEmail}{hieu.luong250105@hcmut.edu.vn}
+\newcommand{\MemberTwoTasks}{PC Local IoT Gateway (FastAPI/SQLite/Serial), AI ANPR \& Zone B slot pipeline, and Local WebApp UI (T08, T09, T10, N06)}
+\newcommand{\MemberTwoShare}{33\%}
 
 \newcommand{\MemberThreeName}{Chu Lê Hoàng}
 \newcommand{\MemberThreeID}{2352346}
 \newcommand{\MemberThreeEmail}{hoang.chule2005@hcmut.edu.vn}
-\newcommand{\MemberThreeTasks}{\placeholder{[…]}}
-\newcommand{\MemberThreeShare}{100\%}
+\newcommand{\MemberThreeTasks}{CoreIOT Gateway synchronization, Dashboard, RuleChain \& Alarms, experimental testing/benchmarking, and report (T11, T12, T13, T15)}
+\newcommand{\MemberThreeShare}{34\%}
 
 % Submission Information
-\newcommand{\GitHubRepo}{\placeholder{[https://github.com/…]}}
-\newcommand{\VideoDemo}{\placeholder{[https://…]}}
-\newcommand{\CoreIOTDashboard}{\placeholder{[https://…]}}
-\newcommand{\SubmissionDate}{\placeholder{[dd/mm/yyyy]}}
+\newcommand{\GitHubRepo}{Course repo: \href{https://github.com/hieuld1003/IOT_HCMUT_261}{\nolinkurl{https://github.com/hieuld1003/IOT_HCMUT_261}};\par Firmware \& Gateway (\texttt{feat/btl-iot}): \href{https://github.com/DanDoggo/SmartParking/tree/feat/btl-iot}{\nolinkurl{https://github.com/DanDoggo/SmartParking/tree/feat/btl-iot}}}
+\newcommand{\VideoDemo}{\href{https://drive.google.com/file/d/1Q0Y5d_i3GVmd0DEw5f-KGQrDpwFrsfr3/view?usp=drivesdk}{\nolinkurl{https://drive.google.com/file/d/1Q0Y5d_i3GVmd0DEw5f-KGQrDpwFrsfr3/view?usp=drivesdk}}}
+\newcommand{\CoreIOTDashboard}{Private tenant dashboard on \href{https://app.coreiot.io}{app.coreiot.io} (verified in Video Demo \& Figs. 3.8–3.11, 4.2)}
+\newcommand{\SubmissionDate}{16/12/2026}
 
-% Self-assessed score summary
-\newcommand{\TechScore}{\placeholder{[…]}}
-\newcommand{\AdvScore}{\placeholder{[…]}}
+% Self-assessed score summary (raw Tech = 9.0, capped at 8; Advanced N06 = 1)
+\newcommand{\TechScore}{8}
+\newcommand{\AdvScore}{1}
 
 % ==============================================================================
-% Paragraph, Header/Footer, Headings, TOC, Guidance Box, Tables
+% Paragraph, Header/Footer, Headings, TOC, Captions, Code/Figure Blocks
 % ==============================================================================
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \sloppy
 
-% --- Header & Footer ----------------------------------------------------------
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\fontsize{10pt}{12pt}\selectfont\color{MutedGray}Ho Chi Minh City University of Technology – VNU-HCM}
@@ -139,7 +144,6 @@
 \renewcommand{\headrule}{\hbox to\headwidth{\color{PrimaryTeal}\leaders\hrule height \headrulewidth\hfill}}
 \renewcommand{\footrulewidth}{0pt}
 
-% --- Headings (Heading 1: 16pt DarkTeal, Heading 2: 14pt PrimaryTeal, Heading 3: 13pt DarkTeal Bold Italic)
 \newcommand{\unnumberedchapter}[1]{%
   \needspace{4\baselineskip}%
   \vspace*{6pt}%
@@ -187,25 +191,6 @@
 \setlength{\cftsubsecnumwidth}{2.5em}
 \setlength{\cftsubsubsecnumwidth}{3.3em}
 
-% --- Guidance Callout Box -----------------------------------------------------
-\newtcolorbox{guidance}{
-  breakable,
-  enhanced,
-  colback=GuidanceBg,
-  frame hidden,
-  borderline west={3pt}{0pt}{PrimaryTeal},
-  sharp corners,
-  boxrule=0pt,
-  left=8pt,
-  right=6pt,
-  top=5pt,
-  bottom=5pt,
-  before skip=4pt,
-  after skip=6pt,
-  fontupper=\fontsize{11pt}{14.2pt}\selectfont\itshape\color{GuidanceText},
-  before upper={{\fontsize{11pt}{14pt}\selectfont\bfseries\itshape\textcolor{PrimaryTeal}{Guidance}}\par\vspace{2pt}}
-}
-
 % --- Code / Directory Tree Block ----------------------------------------------
 \newtcolorbox{codeblock}{
   breakable,
@@ -222,7 +207,40 @@
   after skip=4pt
 }
 
-% --- Captions & Content Placeholders ------------------------------------------
+% --- Smart Figure Loader (renders image if present in assets/, else TODO box) -
+\newcommand{\smartfigure}[4][0.92\textwidth]{%
+  \needspace{6\baselineskip}%
+  \vspace{6pt}%
+  \IfFileExists{#2}{%
+    \begin{center}
+      \includegraphics[width=#1]{#2}
+    \end{center}
+  }{%
+    \begin{tcolorbox}[
+      enhanced,
+      colback=TodoBg,
+      colframe=PlaceholderRed,
+      boxrule=0.8pt,
+      borderline={0.8pt}{0pt}{PlaceholderRed,dashed},
+      sharp corners,
+      left=10pt, right=10pt, top=10pt, bottom=10pt,
+      before skip=2pt, after skip=4pt
+    ]
+      {\fontsize{11.5pt}{14.5pt}\selectfont
+        \textbf{\textcolor{PlaceholderRed}{[TODO — INSERT IMAGE / SCREENSHOT]}}\par
+        \vspace{2pt}
+        \textbf{Target file:} \texttt{\detokenize{#2}}\par
+        \textbf{What to capture:} #4
+      }
+    \end{tcolorbox}
+  }%
+  \nopagebreak[4]%
+  \vspace{2pt}%
+  {\centering\fontsize{11pt}{14pt}\selectfont\itshape #3\par}%
+  \vspace{6pt}%
+}
+
+% --- Captions -----------------------------------------------------------------
 \newcommand{\tablecaption}[1]{%
   \needspace{7\baselineskip}%
   \vspace{4pt}%
@@ -232,21 +250,7 @@
   \nopagebreak[4]%
 }
 
-\newcommand{\figureplaceholder}[1]{%
-  \needspace{4\baselineskip}%
-  \vspace{6pt}%
-  {\centering\placeholder{[Insert figure here]}\par}%
-  \nopagebreak[4]%
-  \vspace{2pt}%
-  {\centering\fontsize{11pt}{14pt}\selectfont\itshape #1\par}%
-  \vspace{6pt}%
-}
-
-\newcommand{\contentplaceholder}{%
-  \placeholder{[Content]}\par%
-}
-
-% --- Tabularray Global Setup (suppress auto-captions in longtblr) -------------
+% --- Tabularray Global Setup --------------------------------------------------
 \DefTblrTemplate{caption}{default}{}
 \DefTblrTemplate{capcont}{default}{}
 \DefTblrTemplate{contfoot-text}{default}{}
@@ -284,7 +288,7 @@
   \vspace{22pt}
   {\bfseries PROJECT TOPIC\par}
   \vspace{4pt}
-  {\fontsize{16pt}{20pt}\selectfont\bfseries \ProjectTitle\par}
+  {\fontsize{15pt}{19pt}\selectfont\bfseries \ProjectTitle\par}
 
   \vspace{26pt}
   {Instructor: \InstructorName\par}
@@ -294,10 +298,10 @@
 
   \begin{tblr}{
     width=\textwidth,
-    colspec={|X[0.70,c,m]|X[3.554,l,m]|X[1.70,c,m]|X[3.40,l,m]|},
+    colspec={|X[0.70,c,m]|X[3.30,l,m]|X[1.65,c,m]|X[3.70,l,m]|},
     hlines={0.4pt, TableBorder},
     vlines={0.4pt, TableBorder},
-    cells={font=\fontsize{12pt}{14.5pt}\selectfont},
+    cells={font=\fontsize{11.5pt}{14pt}\selectfont},
     row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
     leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
   }
@@ -339,18 +343,14 @@
 \vspace{8pt}
 \unnumberedchapter{TASK ASSIGNMENT TABLE}
 
-\begin{guidance}
-List the specific tasks each member was responsible for (linked to technology element codes where applicable) and their contribution percentage. The group’s contributions must total 100\%. This table is used to adjust individual scores and serves as the basis for the oral examination.
-\end{guidance}
-
 \begin{tblr}{
   width=\textwidth,
-  colspec={|X[0.70,c,m]|X[2.60,l,m]|X[1.40,c,m]|X[3.454,l,m]|X[1.20,c,m]|},
+  colspec={|X[0.65,c,m]|X[2.45,l,m]|X[1.35,c,m]|X[3.90,l,m]|X[1.00,c,m]|},
   hlines={0.4pt, TableBorder},
   vlines={0.4pt, TableBorder},
-  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
-  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
-  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+  cells={font=\fontsize{11pt}{13pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=2.2pt, belowsep=2.2pt
 }
   No. & Full name & Student ID & Assigned tasks & Share \\
   1 & \MemberOneName   & \MemberOneID   & \MemberOneTasks   & \MemberOneShare   \\
@@ -361,71 +361,65 @@ List the specific tasks each member was responsible for (linked to technology el
 \vspace{8pt}
 \unnumberedchapter{TECHNOLOGY ELEMENT SELF-ASSESSMENT TABLE}
 
-\begin{guidance}
-Mark the elements your group has implemented, stating the report section where each is presented and the evidence (timestamp in the demo video, images, source code links). The lecturer grades based on this table; elements without evidence will not earn points.\par
-\vspace{2pt}
-Technology score: maximum 8 points; advanced feature score: maximum 1 point.
-\end{guidance}
-
-\tablecaption{Table A. Technology elements (maximum 8 points)}
+\tablecaption{Table A. Technology elements (maximum 8 points; raw claimed sum = 9.0, capped at 8)}
 
 \begin{longtblr}{
   width=\textwidth,
-  colspec={|X[0.65,c,m]|X[3.454,l,m]|X[0.80,c,m]|X[1.30,c,m]|X[1.35,l,m]|X[1.80,l,m]|},
+  colspec={|X[0.65,c,m]|X[3.454,l,m]|X[0.75,c,m]|X[0.95,c,m]|X[1.45,l,m]|X[2.10,l,m]|},
   rowhead=1,
   hlines={0.4pt, TableBorder},
   vlines={0.4pt, TableBorder},
-  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
-  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  cells={font=\fontsize{11pt}{13.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=c},
   leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
 }
   ID & Technology element & Pts & Done? & Report section & Evidence \\
-  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=l} Group 1 – Sensors & & & & & \\
-  T01 & Sensor using the I2C interface on Tasmota & 0.5 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  T02 & Sensor using the Modbus RS485 interface & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  T03 & Sensor connected to another device via BLE & 1.5 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=l} Group 2 – On-device Artificial Intelligence (TinyML) & & & & & \\
-  T04 & Information inferred by AI (TinyML running on the device) & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  T05 & Tooling for data collection, training and exporting a TinyML model & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=l} Group 3 – Local Communication and Interfaces & & & & & \\
-  T06 & Wireless communication using ESP-NOW & 1.5 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  T07 & On-device web server (self-implemented – local display and control) & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=l} Group 4 – Local IoT Gateway & & & & & \\
-  T08 & IoT Gateway implemented on a PC (or Raspberry Pi): aggregates data, sends it to CoreIOT, receives control commands from CoreIOT and distributes them to devices on the local network & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  T09 & AI function running on the local IoT Gateway to analyze data, detect events and send the results to the server & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  T10 & Monitoring and control interface on the local IoT Gateway & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=l} Group 5 – CoreIOT Platform & & & & & \\
-  T11 & Using templates to develop the application, design dashboards, and monitor and control remotely & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  T12 & Using RuleChain to develop smart features & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  T13 & Sending alert notifications when data exceeds a threshold & 0.5 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  T14 & OTA firmware updates for devices & 2.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
-  T15 & IoT Gateway on CoreIOT synchronized with the local IoT Gateway & 2.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[video / image link]} \\
+  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=l} Group 1 – Sensors & & & & & \\
+  T01 & Sensor using the I2C interface on Tasmota & 0.5 & No & --- & --- \\
+  T02 & Sensor using the Modbus RS485 interface & 1.0 & No & --- & --- \\
+  T03 & Sensor connected to another device via BLE & 1.5 & No & --- & --- \\
+  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=l} Group 2 – On-device Artificial Intelligence (TinyML) & & & & & \\
+  T04 & Information inferred by AI (TinyML running on the device) & 1.0 & No & --- & --- \\
+  T05 & Tooling for data collection, training and exporting a TinyML model & 1.0 & No & --- & --- \\
+  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=l} Group 3 – Local Communication and Interfaces & & & & & \\
+  T06 & Wireless communication using ESP-NOW & 1.5 & Yes & Sec. 2.3.2, 3.3 & Video demo; Figs. 3.1, 3.2, 3.4, Table 4.1 \\
+  T07 & On-device web server (self-implemented – local display and control) & 1.0 & No & Sec. 3.2.4 & --- \\
+  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=l} Group 4 – Local IoT Gateway & & & & & \\
+  T08 & IoT Gateway implemented on a PC (or Raspberry Pi): aggregates data, sends it to CoreIOT, receives control commands from CoreIOT and distributes them to devices on the local network & 1.0 & Yes & Sec. 2.3.3, 3.4 & Video demo; Figs. 3.5, 3.6, Table 4.1 \\
+  T09 & AI function running on the local IoT Gateway to analyze data, detect events and send the results to the server & 1.0 & Yes & Sec. 2.3.4, 3.5 & Video demo; Figs. 3.7, 4.1, 4.2, Table 4.2 \\
+  T10 & Monitoring and control interface on the local IoT Gateway & 1.0 & Yes & Sec. 2.3.5, 3.4 & Video demo; Figs. 3.5, 3.6 \\
+  \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=l} Group 5 – CoreIOT Platform & & & & & \\
+  T11 & Using templates to develop the application, design dashboards, and monitor and control remotely & 1.0 & Yes & Sec. 2.3.5, 3.6.1 & Video demo; Fig. 3.9 \\
+  T12 & Using RuleChain to develop smart features & 1.0 & Yes & Sec. 3.6.2 & Video demo; Fig. 3.10 \\
+  T13 & Sending alert notifications when data exceeds a threshold & 0.5 & Yes & Sec. 3.6.2 & Video demo; Fig. 3.11 \\
+  T14 & OTA firmware updates for devices & 2.0 & No & Sec. 3.6.3 & --- \\
+  T15 & IoT Gateway on CoreIOT synchronized with the local IoT Gateway & 2.0 & Yes & Sec. 2.3.3, 3.6.1 & Video demo; Figs. 3.6, 3.8 \\
 \end{longtblr}
 
 \tablecaption{Table B. Advanced features (maximum 1 point)}
 
 \begin{longtblr}{
   width=\textwidth,
-  colspec={|X[0.65,c,m]|X[3.454,l,m]|X[0.80,c,m]|X[1.30,c,m]|X[1.35,l,m]|X[1.80,l,m]|},
+  colspec={|X[0.65,c,m]|X[3.454,l,m]|X[0.75,c,m]|X[0.95,c,m]|X[1.45,l,m]|X[2.10,l,m]|},
   rowhead=1,
   hlines={0.4pt, TableBorder},
   vlines={0.4pt, TableBorder},
-  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
-  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  cells={font=\fontsize{11pt}{13.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=c},
   leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
 }
   ID & Advanced feature & Pts & Done? & Report section & Evidence \\
-  N01 & Virtual assistant – LLM & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
-  N02 & Voice – Audio & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
-  N03 & LVGL-based display & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
-  N04 & AI running on the device GPU & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
-  N05 & Custom-designed mobile app & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
-  N06 & Custom-designed dashboard able to detect and record events & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
-  N07 & Self-deployed ThingsBoard on a local machine & 1.0 & Yes/No & \placeholder{[Section x.y]} & \placeholder{[link]} \\
+  N01 & Virtual assistant – LLM & 1.0 & No & --- & --- \\
+  N02 & Voice – Audio & 1.0 & No & --- & --- \\
+  N03 & LVGL-based display & 1.0 & No & --- & --- \\
+  N04 & AI running on the device GPU & 1.0 & No & --- & --- \\
+  N05 & Custom-designed mobile app & 1.0 & No & --- & --- \\
+  N06 & Custom-designed dashboard able to detect and record events & 1.0 & Yes & Sec. 3.4, 3.7 & Video demo; Figs. 3.5, 3.12 \\
+  N07 & Self-deployed ThingsBoard on a local machine & 1.0 & No & --- & --- \\
 \end{longtblr}
 
 \vspace{4pt}
-\textbf{Total self-assessed score:} Technology: \TechScore/8 \hspace{0.8em}–\hspace{0.8em} Advanced: \AdvScore/1\par
+\textbf{Total self-assessed score:} Technology: \TechScore/8 (raw sum 9.0) \hspace{0.8em}–\hspace{0.8em} Advanced: \AdvScore/1\par
 
 % ==============================================================================
 % TABLE OF CONTENTS
@@ -444,21 +438,45 @@ Technology score: maximum 8 points; advanced feature score: maximum 1 point.
 \newpage
 \unnumberedchapter{LIST OF ABBREVIATIONS}
 
-\begin{tblr}{
+\begin{longtblr}{
   width=\textwidth,
-  colspec={|X[2.20,l,m]|X[7.154,l,m]|},
+  colspec={|X[2.30,l,m]|X[7.054,l,m]|},
+  rowhead=1,
   hlines={0.4pt, TableBorder},
   vlines={0.4pt, TableBorder},
-  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
-  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
-  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+  cells={font=\fontsize{11pt}{13pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=2.2pt, belowsep=2.2pt
 }
   Abbreviation & Meaning \\
-  BLE & Bluetooth Low Energy \\
+  ANPR & Automatic Number Plate Recognition \\
+  API & Application Programming Interface \\
+  CLAHE & Contrast Limited Adaptive Histogram Equalization \\
+  FSM & Finite State Machine \\
+  GPIO & General-Purpose Input/Output \\
+  HSV / LAB & Hue-Saturation-Value / CIE L*a*b* Color Spaces \\
+  HTTP & Hypertext Transfer Protocol \\
+  I2C & Inter-Integrated Circuit \\
+  IoT & Internet of Things \\
+  JSON & JavaScript Object Notation \\
+  JWT & JSON Web Token \\
+  MQTT & Message Queuing Telemetry Transport \\
+  NMS & Non-Maximum Suppression \\
+  OCR & Optical Character Recognition \\
+  OLED & Organic Light-Emitting Diode \\
+  ONNX & Open Neural Network Exchange \\
   OTA & Over-The-Air (remote firmware update) \\
-  TinyML & Tiny Machine Learning \\
-  \placeholder{[…]} & \placeholder{[…]} \\
-\end{tblr}
+  PWM & Pulse-Width Modulation \\
+  RFID & Radio-Frequency Identification \\
+  ROI & Region of Interest \\
+  RPC & Remote Procedure Call \\
+  SOC & Switch-On-Check / Security Override Exception Check \\
+  UID & Unique Identifier (RFID card hardware ID) \\
+  USB CDC & Universal Serial Bus Communications Device Class \\
+  WAL & Write-Ahead Logging (SQLite concurrency mode) \\
+  WS & WebSocket \\
+  YOLO & You Only Look Once (real-time object detection architecture) \\
+\end{longtblr}
 
 % ==============================================================================
 % CHAPTER 1. INTRODUCTION
@@ -466,66 +484,88 @@ Technology score: maximum 8 points; advanced feature score: maximum 1 point.
 \newpage
 \chaptersection{INTRODUCTION}
 
-\begin{guidance}
-This chapter answers the questions: What is the problem? Why does it need to be solved? What can your group’s system do? Recommended length: 3–5 pages.\par
-\vspace{2pt}
-Mandatory: \textbf{at least 5 quality references} (scientific papers, official technical documentation, statistical reports, similar commercial products), cited in the text as [1], [2]…
-\end{guidance}
-
 \subsection{Problem Statement}
-\begin{guidance}
-Describe the real-world context and the problem to be solved, the target users and their specific needs. Include supporting data (with citations) to show that the problem is real and significant.\par
-\vspace{2pt}
-Example: “According to [1], …\% of urban flooding occurs … leading to …; current solutions such as [2], [3] are limited in …”.
-\end{guidance}
-\contentplaceholder
+Rapid urbanization and rising private vehicle ownership have made off-street and curbside parking availability a persistent bottleneck in dense city cores. Empirical urban transport studies compiled by Shoup [1] indicate that, on average across congested commercial districts, roughly 30\% of inner-city traffic consists of drivers cruising for vacant parking spaces, adding wasted travel time, localized gridlock, and unnecessary fuel emissions. As synthesized by Lin et al. [2], modern smart parking architectures must jointly solve three tightly coupled functions: accurate per-space occupancy collection, reliable edge-to-cloud data deployment, and actionable guidance dissemination to approaching drivers.
+
+In typical small-to-medium Vietnamese parking facilities—such as campus garages, apartment basements, and commercial lots—three operational gaps still recur simultaneously:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{High per-bay sensor cost versus vision fragility:} Wiring ultrasonic or magnetic sensors above every single bay increases installation cabling and maintenance, whereas camera-only occupancy monitoring faces occlusion, specular glare, and perspective distortion across vehicle scales [3].
+  \item \textbf{Disconnected gatekeeping and guidance:} Conventional RFID barrier systems only validate card IDs and open indiscriminately, without verifying whether the exiting license plate matches the entry record or directing drivers toward specific vacant bays.
+  \item \textbf{Lack of edge autonomy during network outages:} Cloud-dependent parking controllers stall at the barrier whenever Wi-Fi or internet connectivity drops, instead of failing over gracefully to local card memory and sensor verification.
+\end{enumerate}
+
+To address these gaps in an integrated Internet of Things (IoT) benchtop architecture, our group designed and implemented a \textbf{Smart Car Parking System with Hybrid Slot Guidance, ANPR, and CoreIOT Integration} combining three ESP32-S3 (YoloUNO) microcontrollers over ESP-NOW, a PC Local IoT Gateway running FastAPI and ONNX computer vision, and bidirectional CoreIOT cloud synchronization.
 
 \subsection{Related Solutions}
-\begin{guidance}
-Briefly survey 2–4 similar systems/products/studies: main functions, technologies used, strengths and weaknesses. Conclude with a remark on the gap your project aims to address.\par
-\vspace{2pt}
-A comparison table may be used to highlight what sets your project apart.
-\end{guidance}
-\contentplaceholder
+Academic and commercial smart parking solutions generally fall into three design paradigms. Table 1.1 summarizes representative approaches alongside our proposed hybrid architecture.
 
-\subsection{Project Objectives}
-\begin{guidance}
-State the overall objective and specific, measurable objectives (e.g., alert latency under 5 seconds, recognition accuracy above 90\%, a system of 3 sensor nodes…). These objectives will be verified in Chapter 4.
-\end{guidance}
-\contentplaceholder
-
-\subsection{Proposed System Features}
-\begin{guidance}
-This is the \textbf{most important} part of Chapter 1. List all system features, each with an identifier (F01, F02…) to be referenced throughout the report.\par
-\vspace{2pt}
-Each feature must be described clearly, specifically and verifiably. Avoid vague descriptions such as “smart monitoring”; write instead “Measure temperature and humidity every 10 seconds, display them on the dashboard and raise an alert when the temperature exceeds 35 °C”.
-\end{guidance}
-
-\tablecaption{Table 1.1. List of system features}
+\tablecaption{Table 1.1. Comparison with related smart parking solutions}
 
 \begin{tblr}{
   width=\textwidth,
-  colspec={|X[0.80,c,m]|X[5.254,l,m]|X[1.80,l,m]|X[1.50,c,m]|},
+  colspec={|X[2.10,l,m]|X[2.30,l,m]|X[2.45,l,m]|X[2.50,l,m]|},
   hlines={0.4pt, TableBorder},
   vlines={0.4pt, TableBorder},
-  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
-  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  cells={font=\fontsize{11pt}{13.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  Approach & Sensing \& Gate Method & Strengths & Limitations Addressed by Our System \\
+  Ultrasonic / WSN per-bay IoT nodes [2] & Fixed ultrasonic/IR node per space + MQTT broker & Direct millimeter measurement; unaffected by illumination & Wiring cost scales linearly with bays; lacks license-plate security at gate \\
+  Camera-only deep learning (PKLot-style) [3] & Overhead CCTV + CNN/YOLO classifier & Covers multiple bays per camera at low hardware cost & Sensitive to camera height/lighting; struggles on small/untrained shapes without baseline calibration \\
+  Commercial RFID + ANPR gate systems & RFID reader + gate LPR camera + local PC DB & Automated fee calculation and entry/exit logging & Often lacks real-time per-slot guidance LED/OLED and open CoreIOT cloud RuleChain telemetry \\
+  \textbf{Proposed Hybrid System (Ours)} & \textbf{4x Ultrasonic (Zone A) + 1x Overhead Cam AI (Zone B) + Dual-Cam ANPR + RFID} & \textbf{Direct side-by-side Zone A vs Zone B benchmark; wireless OLED turn guidance; SOC plate audit; ESP-NOW failover} & \textbf{Bridges embedded ESP-NOW bench hardware, Local Edge AI Gateway, and CoreIOT Cloud} \\
+\end{tblr}
+
+Specifically, dividing the 8-car-bay lot into \textbf{Zone A (A1–A4 ultrasonic)} and \textbf{Zone B (B1–B4 overhead camera AI)} allows the system to combine physical range-finding with multi-polygon computer vision on a single live dashboard while comparing both sensing modalities under identical traffic and lighting scenarios.
+
+\subsection{Project Objectives}
+The overall objective is to build a reliable, verifiable end-to-end IoT smart parking prototype built on ESP32-S3 (YoloUNO) nodes, a PC Local IoT Gateway, and the CoreIOT platform. Specific quantitative engineering targets are established below and verified in Chapter 4:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{O1 — Multi-node wireless connectivity (T06):} Achieve reliable ESP-NOW broadcast communication across 3 YoloUNO nodes (\texttt{slots\_node}, \texttt{gate\_node}, \texttt{display\_node}) on Wi-Fi Channel 1 with packet loss $< 2.0\%$ under benchtop conditions.
+  \item \textbf{O2 — Hybrid 8-slot guidance (Zone A vs Zone B):} Detect real-time car occupancy across 4 ultrasonic bays (A1–A4, threshold $\le 6.5\,\text{cm}$) and 4 camera-AI bays (B1–B4, \texttt{Slot AI} inference latency $< 250\,\text{ms}$ per scan cycle) and synchronize turn-by-turn guidance (\texttt{QUEO TRAI} / \texttt{DI THANG}) onto a 128$\times$64 OLED display.
+  \item \textbf{O3 — Secure ANPR + RFID gatekeeping (T09, N06):} Perform two-stage YOLOv5 ONNX Vietnamese license-plate detection and OCR before opening the entry/exit barrier (target plate match $\ge 85\%$ under controlled lighting), automatically holding the gate and raising a Security Override Check (SOC) exception whenever entry/exit plates mismatch or a plate is unreadable.
+  \item \textbf{O4 — Local Gateway \& CoreIOT synchronization (T08, T10, T11, T12, T13, T15):} Stream multi-device telemetry via CoreIOT MQTT Gateway API at $3\,\text{s}$ intervals, execute remote CoreIOT RPC barrier commands within $< 2{,}000\,\text{ms}$, and trigger 4 RuleChain threshold alarms within $< 5\,\text{s}$.
+  \item \textbf{O5 — Local resilience:} Automatically switch \texttt{gate\_node} to standalone A1–A4 card-memory mode within $7.5\,\text{s}$ if the PC Gateway disconnects, and prevent brownout resets via an isolated 5V power rail and relay I2C retry recovery.
+\end{enumerate}
+
+\subsection{Proposed System Features}
+Every system capability is assigned a formal identifier (\texttt{F01}–\texttt{F10}) in Table 1.2 for traceability across analysis, implementation, and testing.
+
+\tablecaption{Table 1.2. List of proposed system features}
+
+\begin{longtblr}{
+  width=\textwidth,
+  colspec={|X[0.75,c,m]|X[5.20,l,m]|X[2.05,l,m]|X[1.35,c,m]|},
+  rowhead=1,
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{11pt}{13.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=c},
   leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
 }
   Code & Feature description & Implementing device & Priority \\
-  F01 & \placeholder{[Specific feature description]} & \placeholder{[Node 1]} & \placeholder{[Required]} \\
-  F02 & \placeholder{[…]} & \placeholder{[Gateway]} & \placeholder{[Required]} \\
-  F03 & \placeholder{[…]} & \placeholder{[CoreIOT]} & \placeholder{[Extension]} \\
-\end{tblr}
+  F01 & Sequentially scan 4 ultrasonic bays (A1–A4) via 3-sample median burst, 6.5\,cm threshold with 0.2\,cm hysteresis, 2-cycle debounce, and 2-strike \texttt{NO\_ECHO} fault detection; broadcast changes immediately plus 750\,ms heartbeat. & \texttt{slots\_node} (YoloUNO) & Required \\
+  F02 & Transmit and validate binary ESP-NOW packets (\texttt{SlotsPacket}, \texttt{GatePacket}, \texttt{GateCmdPacket}, \texttt{CameraSlotsPacket}) across 3 nodes on Channel 1 with magic header \texttt{0x504B} and XOR checksum. & All 3 YoloUNO nodes & Required \\
+  F03 & Poll I2C RC522 RFID (\texttt{0x2C}), detect waiting vehicles via Entry/Exit ultrasonic sensors ($\le 5.0\,\text{cm}$), drive dual SG90 barrier servos + 4-ch I2C relay (\texttt{0x11}) + buzzer, and enforce 15\,s entry wait timeout + 7.5\,s PC-Master failover. & \texttt{gate\_node} (YoloUNO) & Required \\
+  F04 & Render 8 compact bay boxes (A1–A4, B1–B4), live free counts, recommended slot, directional turn hint (\texttt{QUEO TRAI} / \texttt{DI THANG}), motorbike count, and link health (\texttt{S+G+P+}) on 128$\times$64 SH1106 OLED, plus BOOT priority open buttons. & \texttt{display\_node} (YoloUNO) & Required \\
+  F05 & Execute two-stage YOLOv5 ONNX ANPR (\texttt{LP\_detector.onnx} + \texttt{LP\_ocr.onnx}) with Hough deskew, CLAHE, character anchor rescue, and 3-frame retry at entry/exit; block entry on unreadable plates and flag mismatches at exit. & PC Local Gateway & Required \\
+  F06 & Monitor Zone B (B1–B4) from overhead USB camera every 2.0\,s using fused \texttt{yolo11n-seg.onnx} overlap and calibrated empty-polygon LAB/HSV/Canny baseline with configurable polygons and 2-cycle hysteresis. & PC Local Gateway & Required \\
+  F07 & Provide a 5-module local WebApp UI (\textit{Live Operations}, \textit{Sessions \& Vehicles}, \textit{Passes \& Cards}, \textit{Analytics \& Logs}, \textit{Setup \& System}) with live MJPEG-over-WS feeds, 8-Slot Hybrid Guidance, Pending Review SOC queue, fee calculation, and Reset/Wipe utilities. & PC Local Gateway & Required \\
+  F08 & Maintain persistent CoreIOT MQTT Gateway connection (\texttt{v1/gateway/*}), auto-registering 4 virtual sub-devices (\texttt{SmartParking\_Gateway}, \texttt{Gate\_Node\_01}, \texttt{Sensor\_Zone\_A}, \texttt{Camera\_Zone\_B}) and pushing telemetry every 3.0\,s or immediately on event. & PC Local Gateway + CoreIOT & Required \\
+  F09 & Visualize real-time 8-slot states, Zone A distances, Zone B YOLO scores, AI/ESP-NOW metrics, revenue, and alarms on a 16-widget CoreIOT Dashboard with remote RPC buttons (Open Entry, Open Exit, Moto +1/-1). & CoreIOT Platform & Required \\
+  F10 & Process incoming telemetry through a 25-node CoreIOT RuleChain to raise/clear 4 threshold alarms (\texttt{PARKING\_LOT\_FULL}, \texttt{PARKING\_NEAR\_FULL} $\ge 85\%$, \texttt{SOC\_SECURITY\_EXCEPTION}, \texttt{ESPNOW\_PACKET\_LOSS\_HIGH} $> 20\%$) and push \texttt{set\_full\_alert} RPC back to hardware. & CoreIOT RuleChain & Required \\
+\end{longtblr}
 
 \subsection{Scope and Limitations}
-\begin{guidance}
-State clearly what the system will and will not do within the scope of the project (e.g., tested only in the lab, solar battery power not considered…).
-\end{guidance}
-\contentplaceholder
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Physical testbed scale:} Implemented as a controlled laboratory scale model featuring 8 car bays (A1–A4, B1–B4), 2 motorized entry/exit barrier arms, miniature toy vehicles fitted with printed Vietnamese plates, and Mifare RFID cards; motorbike zone capacity (e.g., 10 or 30 slots) is tracked via manual/RPC counter rather than individual stall sensors.
+  \item \textbf{Camera constraints:} Uses three budget 480p USB webcams inside an indoor room. Because low-cost sensors suffer from exposure washout under artificial light, appearance-based color matching during exit check (\texttt{anpr\_use\_appearance\_compare}) is kept disabled by default so exit verification relies deterministically on plate text + RFID card binding.
+  \item \textbf{Excluded grading elements:} T01–T05 (Tasmota/RS485/BLE/on-device TinyML), T07 (on-ESP32 HTTP server), and T14 (CoreIOT OTA) are intentionally outside scope, as processing is split cleanly between real-time C++ ESP32 nodes and the PC FastAPI Gateway.
+\end{itemize}
 
 \subsection{Report Structure}
-\placeholder{[Summarize the following chapters in one paragraph.]}\par
+The remainder of this report is organized as follows. Chapter 2 details the overall system architecture, functional decomposition, layer-by-layer protocol and AI analysis, and hardware inventory. Chapter 3 documents the hardware wiring, three-node ESP32-S3 firmware state machines, PC Gateway software, ONNX vision pipelines, and CoreIOT Dashboard/RuleChain configurations. Chapter 4 defines the six experimental test scenarios and structured measurement tables for Zone A vs Zone B benchmarking and end-to-end latency/reliability testing. Chapter 5 summarizes achieved milestones, technical limitations, and future work, while Chapter 6 provides step-by-step installation, flashing, and startup instructions matching the GitHub repository.
 
 % ==============================================================================
 % CHAPTER 2. SYSTEM ANALYSIS
@@ -533,106 +573,252 @@ State clearly what the system will and will not do within the scope of the proje
 \newpage
 \chaptersection{SYSTEM ANALYSIS}
 
-\begin{guidance}
-This chapter turns the features in Section 1.4 into a system architecture and technology choices. Every technology choice must be \textbf{mapped to the technology element list T01–T15, N01–N07} in the project announcement.\par
-\vspace{2pt}
-If a technology outside the list is used, dedicate a section to describing it (Section 2.5).
-\end{guidance}
-
 \subsection{Overall Architecture}
-\begin{guidance}
-Draw a block diagram of the whole system: device nodes, IoT Gateway, CoreIOT server, users (dashboard, mobile). Clearly show the direction of the data flow (telemetry) and the control flow (RPC/command), and the protocol on each link (I2C, RS485, BLE, ESP-NOW, Wi-Fi, MQTT, HTTP…).\par
-\vspace{2pt}
-State whether your group chose the direct connection model, the IoT Gateway model or a combination, and explain why.
-\end{guidance}
-\figureplaceholder{Figure 2.1. Overall system architecture}
+The system adopts a \textbf{Hybrid Multi-Node ESP-NOW + PC Local IoT Gateway Architecture} (combining elements of both the IoT Gateway model and CoreIOT Gateway synchronization, mapped to \textbf{T06}, \textbf{T08}, \textbf{T09}, \textbf{T10}, and \textbf{T15}). Figure 2.1 illustrates the physical devices, local wireless and wired links, AI processing tier, and bidirectional cloud integration.
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=7mm and 8mm,
+  box/.style={draw=DarkTeal, rounded corners=3pt, thick, align=center, font=\fontsize{9.5pt}{11.5pt}\selectfont, inner sep=5pt, fill=DiagLight},
+  sub/.style={draw=PrimaryTeal, rounded corners=2pt, align=center, font=\fontsize{8.8pt}{10.8pt}\selectfont, inner sep=4pt, fill=white},
+  cloud/.style={draw=PrimaryTeal, rounded corners=5pt, thick, align=center, font=\fontsize{9.5pt}{11.5pt}\selectfont, inner sep=6pt, fill=DiagAccent},
+  arr/.style={-{Stealth[length=2.4mm]}, thick, color=DarkTeal},
+  darr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, color=PrimaryTeal},
+  lbl/.style={font=\fontsize{8pt}{9.5pt}\selectfont\bfseries, fill=white, inner sep=1.5pt, text=DarkTeal}
+]
+
+% Benchtier nodes
+\node[box, minimum width=4.3cm] (slots) {
+  \textbf{slots\_node} (COM7)\\
+  YoloUNO (ESP32-S3)\\
+  4x Ultrasonic A1--A4\\
+  NeoPixel + BOOT btn
+};
+
+\node[box, minimum width=4.8cm, below=14mm of slots] (gate) {
+  \textbf{gate\_node} (COM8, +5V PSU)\\
+  YoloUNO (ESP32-S3)\\
+  RFID I2C (\texttt{0x2C}) | Relay (\texttt{0x11})\\
+  2x Servo (In/Out) | 2x US | Buzzer
+};
+
+\node[box, minimum width=4.3cm, below=14mm of gate] (disp) {
+  \textbf{display\_node} (COM16)\\
+  YoloUNO (ESP32-S3)\\
+  OLED 128x64 SH1106 (I2C)\\
+  Priority BOOT buttons
+};
+
+% PC Gateway container
+\node[box, minimum width=5.9cm, minimum height=6.1cm, right=28mm of gate, fill=DiagAccent] (pc) {};
+\node[font=\fontsize{10pt}{12pt}\selectfont\bfseries, text=DarkTeal, anchor=north] at ($(pc.north)+(0,-2mm)$) {PC Local IoT Gateway (T08, T10)};
+\node[sub, minimum width=5.3cm] at ($(pc.north)+(0,-12mm)$) (fastapi) {\textbf{FastAPI Backend + SQLite (WAL)}\\REST API + WS + \texttt{\_HardwareRuntimeStore}};
+\node[sub, minimum width=5.3cm, below=3.5mm of fastapi] (ai) {\textbf{Edge AI Engine (T09)}\\YOLOv5 ONNX ANPR (\texttt{LP\_detector/ocr})\\Zone B Slot AI (\texttt{yolo11n-seg} + Baseline)};
+\node[sub, minimum width=5.3cm, below=3.5mm of ai] (ui) {\textbf{Local WebApp UI (:8010) (N06)}\\Live Ops, Hybrid Guidance, SOC Queue};
+\node[sub, minimum width=5.3cm, below=3.5mm of ui] (mqttgw) {\textbf{CoreIotGatewayService}\\paho-mqtt Gateway Client};
+
+% Cameras box above PC
+\node[sub, draw=DarkTeal, minimum width=4.6cm, above=9mm of pc] (cams) {\textbf{3x USB Cameras (480p)}\\Entry ANPR | Exit ANPR | Zone B Overhead};
+
+% CoreIOT Cloud
+\node[cloud, minimum width=4.4cm, right=24mm of pc] (coreiot) {
+  \textbf{CoreIOT Cloud}\\
+  (\texttt{app.coreiot.io})\\[2pt]
+  \textbf{Gateway:} \texttt{SmartParking\_PC\_Gateway}\\
+  4 Virtual Sub-Devices (T15)\\
+  16-Widget Dashboard (T11)\\
+  25-Node RuleChain (T12)\\
+  4 Threshold Alarms (T13)
+};
+
+% Arrows
+\draw[arr] (slots.south) -- node[lbl, left, align=right] {ESP-NOW Ch.1\\(\texttt{SlotsPacket})} (gate.north);
+\draw[darr] (gate.south) -- node[lbl, left, align=right] {ESP-NOW\\(\texttt{Gate/Cam/Cmd})} (disp.north);
+\draw[arr, dashed] (slots.west) to[bend right=45] node[lbl, left, align=right] {ESP-NOW\\(direct)} (disp.west);
+
+\draw[darr] (gate.east) -- node[lbl, above, align=center] {USB CDC Serial\\115200 bps} (pc.west |- gate.east);
+\draw[arr] (cams.south) -- node[lbl, right] {OpenCV / UVC Video} (pc.north);
+\draw[darr] (mqttgw.east -| pc.east) -- node[lbl, above, align=center] {MQTT :1883\\\texttt{v1/gateway/*}} (coreiot.west |- mqttgw.east);
+
+\end{tikzpicture}%
+}
+\par
+{\centering\fontsize{11pt}{14pt}\selectfont\itshape Figure 2.1. Overall hybrid ESP-NOW, PC Local IoT Gateway, and CoreIOT system architecture\par}
+\end{center}
+
+\textbf{Architecture Selection Rationale:} Rather than connecting each microcontroller directly to CoreIOT over Wi-Fi, our group selected the \textbf{ESP-NOW + PC Local IoT Gateway} topology for three engineering reasons:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Compute capability for computer vision:} ESP32-S3 microcontrollers cannot execute two-stage YOLOv5 ANPR ($\sim 160\,\text{MB}$ combined ONNX weights) or stream three simultaneous USB webcams; offloading AI inference and video distribution to the PC Gateway solves this while keeping field wiring low-cost.
+  \item \textbf{Deterministic local RF + offline resilience:} \texttt{slots\_node} and \texttt{display\_node} communicate strictly over connectionless ESP-NOW (Channel 1) without Wi-Fi router overhead or DHCP delays, while \texttt{gate\_node} bridges USB Serial to ESP-NOW and degrades gracefully to standalone A1–A4 mode if the PC goes offline for $>7.5\,\text{s}$.
+  \item \textbf{Single cloud session management:} CoreIOT maintains one persistent MQTT Gateway session (\texttt{SmartParking\_PC\_Gateway}) that multiplexes telemetry, attributes, and RPCs for four logical sub-devices (\textbf{T15}).
+\end{enumerate}
 
 \subsection{Functional Decomposition}
-\begin{guidance}
-Decompose each feature F0x into sub-functions (acquisition, processing, transmission, storage, display, control). A tree-style functional decomposition diagram or a use case diagram may be used.
-\end{guidance}
-\figureplaceholder{Figure 2.2. Functional decomposition diagram}
+Figure 2.2 decomposes the top-level smart parking workflow (\texttt{F01}–\texttt{F10}) into acquisition, processing, actuation, local display/storage, and cloud intelligence modules.
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=5mm and 3mm,
+  root/.style={draw=DarkTeal, fill=PrimaryTeal, text=white, rounded corners=3pt, font=\fontsize{10pt}{12pt}\selectfont\bfseries, inner sep=6pt, align=center},
+  lvl1/.style={draw=DarkTeal, fill=DiagAccent, text=DarkTeal, rounded corners=2pt, font=\fontsize{9pt}{11pt}\selectfont\bfseries, inner sep=4pt, align=center, minimum width=3.55cm},
+  lvl2/.style={draw=TableBorder, fill=white, text=black, rounded corners=2pt, font=\fontsize{8.2pt}{10pt}\selectfont, inner sep=3.5pt, align=left, text width=3.45cm},
+  edge/.style={draw=DarkTeal, thick}
+]
+\node[root] (top) {Smart Car Parking System (F01–F10)};
+
+\node[lvl1, below left=10mm and 22mm of top] (g1) {Gatekeeping \& Security\\(F03, F05, F07)};
+\node[lvl1, below=10mm of top] (g2) {Hybrid Slot Guidance\\(F01, F02, F04, F06)};
+\node[lvl1, below right=10mm and 22mm of top] (g3) {Cloud Sync \& Alerts\\(F08, F09, F10)};
+
+\coordinate (mid) at ($(top.south)+(0,-4.5mm)$);
+\draw[edge] (top.south) -- (mid);
+\draw[edge] (mid) -| (g1.north);
+\draw[edge] (mid) -- (g2.north);
+\draw[edge] (mid) -| (g3.north);
+
+\node[lvl2, below=5mm of g1] (g1a) {
+  $\bullet$ RFID I2C UID scan \& debounce\\
+  $\bullet$ Entry/Exit US presence ($\le 5\,\text{cm}$)\\
+  $\bullet$ YOLOv5 ANPR 3-frame retry\\
+  $\bullet$ Entry vs Exit plate SOC verify\\
+  $\bullet$ Non-blocking Servo + Relay + Log
+};
+\node[lvl2, below=5mm of g2] (g2a) {
+  $\bullet$ Zone A: 4x US median + hysteresis\\
+  $\bullet$ Zone B: \texttt{yolo11n-seg} + Baseline\\
+  $\bullet$ 20\,s soft slot reservation on entry\\
+  $\bullet$ Priority A1–A4 $\rightarrow$ B1–B4 solver\\
+  $\bullet$ OLED 8-box map + \texttt{QUEO TRAI}/\texttt{DI THANG}
+};
+\node[lvl2, below=5mm of g3] (g3a) {
+  $\bullet$ MQTT \texttt{v1/gateway/*} 4 sub-devices\\
+  $\bullet$ Live KPI, slot LEDs, revenue charts\\
+  $\bullet$ Remote RPC (Gate In/Out, Moto $\pm$1)\\
+  $\bullet$ 25-node RuleChain threshold eval\\
+  $\bullet$ 4 Alarm states + \texttt{set\_full\_alert} RPC
+};
+
+\draw[edge] (g1.south) -- (g1a.north);
+\draw[edge] (g2.south) -- (g2a.north);
+\draw[edge] (g3.south) -- (g3a.north);
+
+\end{tikzpicture}%
+}
+\par
+{\centering\fontsize{11pt}{14pt}\selectfont\itshape Figure 2.2. Functional decomposition of the Smart Car Parking System\par}
+\end{center}
 
 \subsection{Feature Layers}
-\begin{guidance}
-Analyze the system layer by layer. For each layer, present: requirements, candidate technology options, the chosen option and the rationale (comparing cost, latency, range, energy, complexity…).
-\end{guidance}
 
-\subsubsection{Sensor Layer}
-\begin{guidance}
-Sensor types, measured quantities, interfaces (I2C on Tasmota – T01, Modbus RS485 – T02, BLE – T03), sampling rate, accuracy.
-\end{guidance}
-\contentplaceholder
+\subsubsection{Sensor and Actuator Layer}
+Instead of Tasmota I2C (\textbf{T01}), Modbus RS485 (\textbf{T02}), or BLE sensors (\textbf{T03}), all field sensing and actuation operate deterministically on ESP32-S3 GPIO/I2C buses and PC USB Video Class (UVC) interfaces:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Zone A Ultrasonic Array (\texttt{slots\_node}):} Four ultrasonic transducers (\texttt{A1}–\texttt{A4}) scanned sequentially with a $32\,\text{ms}$ inter-channel decay gap to avoid acoustic crosstalk. Each slot captures a 3-sample burst (\texttt{kTimeoutUs=28000}), computes the median distance, applies a $\le 6.5\,\text{cm}$ occupied threshold with $0.2\,\text{cm}$ hysteresis and 2-cycle debounce, and filters transient \texttt{NO\_ECHO} dropouts with a 2-cycle fault grace window.
+  \item \textbf{Gate Barrier Ultrasonic Pair (\texttt{gate\_node}):} Dedicated Entry (\texttt{D3/D4}) and Exit (\texttt{D9/D10}) ultrasonic sensors ($\le 5.0\,\text{cm}$ threshold) confirm vehicle arrival before/during transit and automatically close the barrier $250\,\text{ms}$ after vehicle clearance, protected by a $15\,\text{s}$ entry timeout and a $20\,\text{s}$ stuck-passing timeout.
+  \item \textbf{RFID Reader, Relay \& Servos:} An OhStem RC522 I2C RFID module (\texttt{0x2C}) is polled every $90\,\text{ms}$ ($1{,}200\,\text{ms}$ debounce). Gate arms use two SG90 servos driven via hardware LEDC PWM at $50\,\text{Hz}$ ($90^\circ$ closed, $20^\circ$ open), wired alongside an I2C 4-channel Relay (\texttt{0x11}, Ch1 = Entry, Ch2 = Exit) and an active-low buzzer (GPIO 47) powered from a dedicated external 5V supply.
+  \item \textbf{Optical Cameras:} Three 480p USB webcams feed \texttt{cam vao} (entry lane), \texttt{cam ra} (exit lane), and \texttt{cam slot B} (overhead Zone B).
+\end{itemize}
 
 \subsubsection{Communication Layer}
-\begin{guidance}
-Communication between devices (ESP-NOW – T06, BLE…) and between devices/gateway and CoreIOT (MQTT, HTTP). Describe the packet format, MQTT topics, and the JSON structure of telemetry/attributes/RPC.
-\end{guidance}
-\contentplaceholder
+The system integrates three distinct protocol boundaries:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Inter-Node Wireless Mesh — ESP-NOW v3 (\textbf{T06}):} Defined in \texttt{EspNowProtocol.h}, all three YoloUNO boards initialize Wi-Fi Station mode locked to Channel 1 and broadcast fixed-size packed structs (\texttt{kMagic=0x504B}, \texttt{kVersion=3}) verified by a circular XOR checksum (\texttt{computeXorChecksum}): \texttt{SlotsPacket} (sensor bitmasks + $4\times 16$-bit distances), \texttt{GatePacket} (gate FSM state, card UID, gate sensors), \texttt{GateCmdPacket} (BOOT priority open / clear commands), and \texttt{CameraSlotsPacket} (Zone B occupancy, capacity, motorbike counter, assigned slot index, \texttt{pcFullAlert}).
+  \item \textbf{Field-to-Gateway Wired Bridge — USB CDC Serial (115200 bps):} \texttt{gate\_node} exchanges newline-delimited frames with \texttt{RfidReaderManager} on \texttt{COM8}. Uplink messages include \texttt{\{in:UID\}}, \texttt{\{out:UID\}}, \texttt{\{scan:UID,exit:x,entry:y\}}, \texttt{\{hw\_state:gate=...,esp\_rx=...,esp\_lost=...,relay=...\}}, \texttt{\{vip:dir,src=...\}}, and \texttt{\{gate\_done:dir,reason=...\}}. Downlink commands from PC include \texttt{\{pc\_hb\}} (every $2.5\,\text{s}$), \texttt{\{gate:in|out|full:open|deny\}}, \texttt{\{pc\_sync:bCount,bMask,occ,cap,idx,mOcc,mCap\}}, \texttt{\{moto:occ,cap\}}, and \texttt{\{set\_full\_alert:0|1\}}.
+  \item \textbf{Gateway-to-Cloud — CoreIOT MQTT Gateway API (\textbf{T08}, \textbf{T15}):} The PC Gateway connects to \texttt{app.coreiot.io:1883} using its Gateway Access Token [6]. Sub-device lifecycle uses \texttt{v1/gateway/connect}; telemetry and shared metadata publish to \texttt{v1/gateway/telemetry} and \texttt{v1/gateway/attributes}; server RPCs arrive and reply on \texttt{v1/gateway/rpc}:
+\end{enumerate}
 
-\subsubsection{IoT Gateway Layer}
-\begin{guidance}
-Hardware platform (PC/Raspberry Pi), data aggregation and command distribution (T08), local interface (T10), synchronization mechanism with the Gateway on CoreIOT (T15).
-\end{guidance}
-\contentplaceholder
+\begin{codeblock}
+\begin{Verbatim}[fontsize=\fontsize{9pt}{11pt}\selectfont]
+// Telemetry payload published to v1/gateway/telemetry (excerpt)
+{
+  "SmartParking_Gateway": [{"ts": 1797335000000, "values": {
+    "free_car_slots": 7, "occupancy_pct": 12.5, "recommended_slot": "A2",
+    "turn_hint": "QUEO TRAI", "moto_occupied": 2, "today_revenue": 15000
+  }}],
+  "Gate_Node_01":  [{"ts": ..., "values": {"gate_state": "IDLE", "last_plate": "30A02785"}}],
+  "Sensor_Zone_A": [{"ts": ..., "values": {"A1_occupied": 1, "A1_cm": 4.2, "espnow_loss_pct": 0.04}}],
+  "Camera_Zone_B": [{"ts": ..., "values": {"B1_occupied": 0, "ai_slot_latency_ms": 84.6, "soc_alert": 0}}]
+}
+\end{Verbatim}
+\end{codeblock}
 
-\subsubsection{Artificial Intelligence Layer}
-\begin{guidance}
-The AI task to be solved (classification, anomaly detection, forecasting…), where the model runs (on the device – T04, on the Gateway – T09, on a GPU – N04), input/output data, training tools (T05).
-\end{guidance}
-\contentplaceholder
+\subsubsection{IoT Gateway Layer (\textbf{T08}, \textbf{T10}, \textbf{T15})}
+Running on the host Windows PC, the FastAPI backend (\texttt{uvicorn}, port \texttt{8010}) serves as the Local IoT Gateway with SQLite (WAL mode) persistence. Background worker threads (\texttt{rfid-usb-reader}, \texttt{rfid-usb-consumer}, \texttt{slot-ai-monitor}, \texttt{coreiot-gateway}, and \texttt{CameraWorker} streams) decouple real-time serial/video I/O from database transactions. An in-memory \texttt{\_HardwareRuntimeStore} tracks live reservations (20\,s TTL), node liveness ($5.0\,\text{s}$ timeout), ESP-NOW counters, and AI latencies, synchronizing state symmetrically downward to \texttt{gate\_node} and upward to the four virtual devices on CoreIOT.
 
-\subsubsection{Application Layer and CoreIOT Platform}
-\begin{guidance}
-Device profile, template, dashboard (T11), RuleChain (T12), notification (T13), OTA (T14); mobile app, custom dashboard (N05, N06), virtual assistant (N01)… if any.
-\end{guidance}
-\contentplaceholder
+\subsubsection{Artificial Intelligence Layer (\textbf{T09})}
+All vision inference runs locally on CPU via \texttt{onnxruntime==1.27.0} and OpenCV (\textbf{T09}; on-device TinyML \textbf{T04}/\textbf{T05} and GPU acceleration \textbf{N04} are not used):
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Two-Stage Vietnamese ANPR (\texttt{YoloOnnxPlateRecognizer}):} Uses \texttt{LP\_detector.onnx} (79.99\,MB) and \texttt{LP\_ocr.onnx} (80.44\,MB) at $640\times 640$ letterboxed resolution [8]. Cropped candidate plates undergo Hough-line deskewing, CLAHE illumination normalization, class-agnostic character NMS, spatial anchor-based rescue for faint digits (e.g., `6'/`8'), 1-line/2-line assembly, and Vietnamese plate grammar post-correction (province digits vs series letter disambiguation). Up to 3 consecutive frames are retried at $0.3\,\text{s}$ intervals upon card tap.
+  \item \textbf{Zone B Hybrid Occupancy (\texttt{slot\_camera\_monitor}):} Combines \texttt{yolo11n-seg.onnx} (11.22\,MB, COCO classes \texttt{\{2,3,5,7\}}) bottom-center overlap scoring ($y \ge 0.14$) with a calibrated empty-bay polygon difference score ($d \ge 0.22$) constructed from L1-normalized HSV histograms (with achromatic neutral-floor collapse \texttt{achrom\_v2}), Canny edge density, and grayscale standard deviation/mean. Supporting \texttt{yolo}, \texttt{baseline}, and \texttt{auto} ($y \ge 0.14 \lor d \ge 0.22$) modes allows the camera bench to operate reliably on both full-size vehicles and miniature toy cars.
+\end{itemize}
+
+\subsubsection{Application Layer and CoreIOT Platform (\textbf{T11}, \textbf{T12}, \textbf{T13}, \textbf{N06})}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Local WebApp UI (\textbf{T10}, \textbf{N06}):} Five JWT-authenticated modules (\textit{Live Operations}, \textit{Sessions \& Vehicles}, \textit{Passes \& Cards}, \textit{Analytics \& Logs}, \textit{Setup \& System}) deliver live camera streams over WebSockets, interactive Zone A/B guidance tiles with polygon editor and empty calibration, a Pending Review SOC queue with side-by-side Entry vs Exit plate snapshots, and one-click Reset/Wipe tools.
+  \item \textbf{CoreIOT Cloud (\textbf{T11}, \textbf{T12}, \textbf{T13}):} A 16-widget Dashboard monitors live lot KPIs, 8 bay states, gate telemetry, latency/loss charts, and exposes 4 two-way RPC controls (\texttt{open\_entry}, \texttt{open\_exit}, \texttt{adjust\_moto} $\pm 1$, \texttt{set\_full\_alert}). A 25-node RuleChain automatically manages alarm lifecycles and full-lot interlock RPCs [7].
+\end{itemize}
 
 \subsection{Feature – Technology Element Mapping}
-\begin{guidance}
-This table links Chapter 1 to the grading scheme. Each feature F0x is mapped to one or more technology element codes; conversely, each technology element claimed for grading must serve at least one specific feature.
-\end{guidance}
+Table 2.1 maps every proposed feature from Chapter 1 to the official grading technology codes.
 
-\tablecaption{Table 2.1. Mapping of features to technology elements}
+\tablecaption{Table 2.1. Mapping of system features to technology elements}
 
 \begin{tblr}{
   width=\textwidth,
-  colspec={|X[0.90,c,m]|X[3.354,l,m]|X[1.90,c,m]|X[3.20,l,m]|},
+  colspec={|X[0.75,c,m]|X[3.80,l,m]|X[1.70,c,m]|X[3.10,l,m]|},
   hlines={0.4pt, TableBorder},
   vlines={0.4pt, TableBorder},
-  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
-  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  cells={font=\fontsize{10.5pt}{13pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11pt}{13.5pt}\selectfont\bfseries, halign=c},
   leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
 }
   Feature & Short description & Technology codes & Device / Component \\
-  F01 & \placeholder{[…]} & \placeholder{[T02, T06]} & \placeholder{[Node 1 → Gateway]} \\
-  F02 & \placeholder{[…]} & \placeholder{[T08, T15]} & \placeholder{[PC Gateway]} \\
-  F03 & \placeholder{[…]} & \placeholder{[T12, T13]} & \placeholder{[CoreIOT RuleChain]} \\
+  F01 & Zone A 4-bay ultrasonic sensing \& fault flags & T06 & \texttt{slots\_node} \\
+  F02 & Wireless 3-node ESP-NOW packet exchange & T06 & \texttt{slots}, \texttt{gate}, \texttt{display\_node} \\
+  F03 & RFID + US barrier control \& PC failover & T06, T08 & \texttt{gate\_node} $\leftrightarrow$ PC Serial \\
+  F04 & OLED 8-slot + turn-hint driver guidance & T06 & \texttt{display\_node} \\
+  F05 & Dual-cam YOLOv5 ANPR entry/exit gatekeeping & T09, N06 & PC Gateway ANPR Engine \\
+  F06 & Zone B YOLO + calibrated baseline slot AI & T09 & PC Gateway Slot AI Worker \\
+  F07 & Local WebApp, SOC review queue \& audit DB & T10, N06 & FastAPI + Frontend (:8010) \\
+  F08 & MQTT Gateway bridge \& 4 sub-devices & T08, T15 & \texttt{\small CoreIotGatewayService} \\
+  F09 & CoreIOT 16-widget dashboard \& RPC control & T11, T15 & CoreIOT Dashboard \\
+  F10 & 25-node RuleChain threshold alarms \& RPC & T12, T13 & CoreIOT RuleEngine \\
 \end{tblr}
 
-\subsection{New Technologies (if any)}
-\begin{guidance}
-If a technology outside the list is used (e.g., LoRa, Zigbee, Matter, Node-RED…), describe its operating principle, the reason for choosing it and its role in the system, with citations.
-\end{guidance}
-\placeholder{[Content, or write “Not used”]}\par
+\subsection{New Technologies Outside the Grading List}
+Beyond the core checklist \texttt{T01}–\texttt{T15}, the implementation incorporates three practical engineering mechanisms essential to system robustness:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Custom Framed USB CDC Serial Protocol:} A bidirectional, non-blocking ASCII packet layer (\texttt{\{...\}} delimiters) between Python \texttt{pyserial} and \texttt{gate\_node}, allowing telemetry logging and PC commands (\texttt{pc\_sync}, \texttt{moto}, \texttt{set\_full\_alert}) to coexist with human-readable serial diagnostics without corrupting parsing.
+  \item \textbf{Two-Stage ONNX Runtime CPU Pipeline + Background Baseline Calibration:} Running quantized-friendly ONNX graphs natively in Python eliminates PyTorch/CUDA runtime bloat on standard laptops while fusing neural detections with calibrated empty-floor HSV/Canny signatures for miniature benchtop cars.
+  \item \textbf{Real-Time WebSocket JPEG Streaming \& Scoped Snapshot Tokens:} \texttt{CameraStreamManager} pushes live annotated camera feeds to the browser over \texttt{/ws/cameras/\{id\}} and secures stored images via short-lived query tokens ($600\,\text{s}$ TTL) instead of exposing full JWT bearer tokens in DOM URLs.
+\end{enumerate}
 
 \subsection{Hardware List}
+Table 2.2 inventories all physical hardware components deployed on the benchtop model.
 
-\tablecaption{Table 2.2. Hardware list}
+\tablecaption{Table 2.2. Hardware component inventory}
 
 \begin{tblr}{
   width=\textwidth,
-  colspec={|X[0.70,c,m]|X[3.054,l,m]|X[2.00,l,m]|X[1.10,c,m]|X[2.50,l,m]|},
+  colspec={|X[0.60,c,m]|X[3.15,l,m]|X[1.90,l,m]|X[0.80,c,m]|X[2.90,l,m]|},
   hlines={0.4pt, TableBorder},
   vlines={0.4pt, TableBorder},
-  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
-  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  cells={font=\fontsize{11pt}{13.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=c},
   leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
 }
   No. & Device / Component & Interface & Qty & Role in the system \\
-  1 & YoloUNO (ESP32-S3) & Wi-Fi, BLE & \placeholder{[…]} & \placeholder{[Sensor node / Gateway]} \\
-  2 & \placeholder{[Sensor …]} & \placeholder{[I2C / RS485]} & \placeholder{[…]} & \placeholder{[…]} \\
-  3 & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} \\
+  1 & OhStem YoloUNO (ESP32-S3, 240\,MHz) [4] & Wi-Fi (ESP-NOW), USB CDC, GPIO, I2C & 3 & 3 distributed MCU nodes (\texttt{slots}, \texttt{gate}, \texttt{display}) \\
+  2 & Ultrasonic Sensors (OhStem V3 / HC-SR04) & Digital GPIO (Trig/Echo) & 6 & 4 bays in Zone A (\texttt{A1–A4}) + 2 gate transit sensors \\
+  3 & OhStem RFID NFC 13.56\,MHz RC522 Module + Mifare Cards & I2C (\texttt{0x2C}) & 1 & Vehicle check-in / check-out card scanning \\
+  4 & OhStem 4-Channel Relay Module & I2C (\texttt{0x11}) & 1 & Barrier lane indicator actuation (Ch1 Entry, Ch2 Exit) \\
+  5 & SG90 Micro Servo Motors & 50\,Hz PWM (LEDC) & 2 & Entry barrier arm (Blue) and Exit barrier arm (Purple) \\
+  6 & OLED 1.3'' 128$\times$64 SH1106 Display & I2C & 1 & Roadside guidance screen (8-slot map + turn hint) \\
+  7 & USB 480p Webcams & USB 2.0 (UVC) & 3 & Entry ANPR, Exit ANPR, and Zone B overhead monitoring \\
+  8 & Active-Low Buzzer \& Onboard NeoPixel & GPIO 47 / GPIO 45 & 1 set & Audible denied/alert feedback and optical status LEDs \\
+  9 & External 5V Power Supply + PC Laptop & 5V Rail / Windows PC & 1 set & Stabilizes \texttt{gate\_node} servos/relay; hosts PC Gateway \\
 \end{tblr}
 
 % ==============================================================================
@@ -641,84 +827,284 @@ If a technology outside the list is used (e.g., LoRa, Zigbee, Matter, Node-RED�
 \newpage
 \chaptersection{SYSTEM IMPLEMENTATION}
 
-\begin{guidance}
-Present the implementation of each component analyzed in Chapter 2 and \textbf{the results achieved for each part} (circuit photos, dashboard screenshots, logs, key code excerpts).\par
-\vspace{2pt}
-Include only short, important code excerpts (configuration, core processing); the full source code belongs on GitHub. Each section should state the related technology element codes, e.g., “3.2.1. Water level node (T02, T06)”.
-\end{guidance}
-
 \subsection{Hardware and Wiring Diagrams}
-\begin{guidance}
-Wiring diagram of each node (GPIO pins, power supply, RS485 converter…) and photos of the actual hardware.
-\end{guidance}
-\contentplaceholder
-\figureplaceholder{Figure 3.1. Wiring diagram and photo of node \placeholder{[…]}}
+All three YoloUNO boards share standard I2C pins (\texttt{SDA=GPIO 11}, \texttt{SCL=GPIO 12}) and onboard indicator pins (\texttt{NEOPIXEL=GPIO 45}, \texttt{BOOT=GPIO 0}) per [4]. Because simultaneous SG90 barrier movement and 4-channel relay switching draws peak current exceeding a laptop USB port limit, \texttt{gate\_node} is powered by an external 5V supply with common ground. Table 3.1 specifies every physical GPIO pin and bus assignment configured in \texttt{platformio.ini}.
+
+\tablecaption{Table 3.1. Hardware pinout and interface assignment across the 3 ESP32-S3 nodes}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[1.75,l,m]|X[1.35,c,m]|X[2.75,l,m]|X[1.65,c,m]|X[1.85,l,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{10.5pt}{13pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11pt}{13.5pt}\selectfont\bfseries, halign=c},
+  leftsep=4pt, rightsep=4pt, abovesep=3pt, belowsep=3pt
+}
+  Node (Port) & Peripheral & Signal / Interface & ESP32-S3 GPIO & Remarks \\
+  \SetCell[r=4]{m} \texttt{slots\_node} (COM7)
+    & Slot A1 Sensor & Trig / Echo & GPIO 18 / 21 & Bay A1 ($\le 6.5\,\text{cm}$) \\
+    & Slot A2 Sensor & Trig / Echo & GPIO 10 / 17 & Bay A2 ($\le 6.5\,\text{cm}$) \\
+    & Slot A3 Sensor & Trig / Echo & GPIO 8 / 9   & Bay A3 ($\le 6.5\,\text{cm}$) \\
+    & Slot A4 Sensor & Trig / Echo & GPIO 6 / 7   & Bay A4 ($\le 6.5\,\text{cm}$) \\
+  \SetCell[r=7]{m} \texttt{gate\_node} (COM8, +5V)
+    & Entry US (D3/D4) & Trig / Echo & GPIO 6 / 7 & Entry barrier car detect ($\le 5.0\,\text{cm}$) \\
+    & Exit US (D9/D10) & Trig / Echo & GPIO 18 / 21 & Exit barrier car detect ($\le 5.0\,\text{cm}$) \\
+    & Entry Servo (Blue) & 50\,Hz PWM (Ch 2) & GPIO 48 (D13) & Close $90^\circ$ / Open $20^\circ$ \\
+    & Exit Servo (Purple) & 50\,Hz PWM (Ch 3) & GPIO 5 (D2) & Close $90^\circ$ / Open $20^\circ$ \\
+    & I2C RFID RC522 & Hardware I2C (\texttt{0x2C}) & SDA 11 / SCL 12 & 90\,ms poll, 1200\,ms debounce \\
+    & I2C Relay 4CH & Hardware I2C (\texttt{0x11}) & SDA 11 / SCL 12 & Ch1 Entry, Ch2 Exit (3x retry) \\
+    & Buzzer & LEDC PWM (Ch 0) & GPIO 47 & Active-low tone queue \\
+  \texttt{display\_node} (COM16)
+    & OLED SH1106 1.3'' & Hardware I2C (\texttt{U8g2}) & SDA 11 / SCL 12 & 128$\times$64 px, 200\,ms refresh \\
+\end{tblr}
+
+\needspace{12\baselineskip}
+\vspace{6pt}
+\begin{center}
+  \includegraphics[width=0.66\textwidth,height=0.46\textheight,keepaspectratio]{assets/hardware-bench.jpg}
+\end{center}
+\nopagebreak[4]
+\vspace{2pt}
+{\centering\fontsize{11pt}{14pt}\selectfont\itshape Figure 3.1. Actual 8-slot Smart Parking benchtop hardware model with 3 YoloUNO nodes, 8 bays (\texttt{A1–A4} ultrasonic / \texttt{B1–B4} overhead cam), barrier servos, relay, RFID, and OLED display\par}
+\vspace{6pt}
+
+\needspace{10\baselineskip}
+\vspace{4pt}
+\begin{center}
+  \begin{minipage}[t]{0.26\textwidth}\centering
+    \includegraphics[width=\textwidth,height=4.4cm,keepaspectratio]{assets/wiring-diagram-gate.jpg}\par
+    {\fontsize{9.5pt}{11.5pt}\selectfont (a) \texttt{gate\_node} + Relay + VIN}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.35\textwidth}\centering
+    \includegraphics[width=\textwidth,height=4.4cm,keepaspectratio]{assets/wiring-diagram-slotA.jpg}\par
+    {\fontsize{9.5pt}{11.5pt}\selectfont (b) \texttt{slots\_node} + \texttt{A1–A4} US}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.35\textwidth}\centering
+    \includegraphics[width=\textwidth,height=4.4cm,keepaspectratio]{assets/wiring-diagram-monitor.jpg}\par
+    {\fontsize{9.5pt}{11.5pt}\selectfont (c) \texttt{display\_node} + SH1106 OLED}
+  \end{minipage}
+\end{center}
+\nopagebreak[4]
+\vspace{2pt}
+{\centering\fontsize{11pt}{14pt}\selectfont\itshape Figure 3.2. Close-up hardware wiring across the three ESP32-S3 YoloUNO nodes: (a) \texttt{gate\_node} (\texttt{COM8}) external 5V rail, Grove cables, and I2C 4-channel relay, (b) \texttt{slots\_node} (\texttt{COM7}) Zone A ultrasonic harness, and (c) \texttt{display\_node} (\texttt{COM16}) OLED showing \texttt{XE:8/8 | S+G+P+ | BAI DAY!}\par}
+\vspace{6pt}
 
 \subsection{Device Firmware}
-\begin{guidance}
-Present each node in its own subsection: development environment (Arduino/PlatformIO/ESP-IDF/Tasmota), flowchart or state machine, main tasks (FreeRTOS tasks if any), and how it connects to CoreIOT or the Gateway. If Tasmota is used (T01), present the template and rule configuration and the data received.
-\end{guidance}
+All three microcontroller targets live in \texttt{test có đụng webapp/} and compile under PlatformIO (\texttt{platform = espressif32}, \texttt{board = yolo\_uno}, \texttt{framework = arduino}) with native USB CDC enabled (\texttt{ARDUINO\_USB\_MODE=1}, \texttt{ARDUINO\_USB\_CDC\_ON\_BOOT=1}).
 
-\subsubsection{Node [[node name]] ([[technology code]])}
-\contentplaceholder
+\subsubsection{Gate Controller Node (\texttt{gate\_node}, \textbf{T06}, \textbf{T08})}
+\texttt{gate\_node} acts simultaneously as the real-time barrier state machine and the USB Serial $\leftrightarrow$ ESP-NOW bridge. Figure 3.3 shows the finite state machine executed in \texttt{src/gate\_node/main.cpp}.
 
-\subsubsection{On-device Web Server (T07)}
-\begin{guidance}
-The web interface implemented by your group, its local display/control functions, and screenshots.
-\end{guidance}
-\contentplaceholder
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=12mm and 18mm,
+  st/.style={draw=DarkTeal, rounded corners=4pt, thick, fill=DiagLight, align=center, font=\fontsize{8.8pt}{10.8pt}\selectfont\bfseries, minimum width=3.1cm, minimum height=0.95cm, inner sep=4pt},
+  err/.style={draw=PlaceholderRed, rounded corners=4pt, thick, fill=TodoBg, text=PlaceholderRed, align=center, font=\fontsize{8.5pt}{10.5pt}\selectfont\bfseries, minimum width=3.1cm, minimum height=0.95cm, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=DarkTeal},
+  lbl/.style={font=\fontsize{7.5pt}{9pt}\selectfont, fill=white, inner sep=1.5pt, align=center}
+]
+\node[st, fill=DiagAccent] (idle) {GATE\_IDLE\\(Servos $90^\circ$)};
+\node[st, above left=14mm and 18mm of idle] (eopen) {ENTRY\_OPEN\\(Servo1 $20^\circ$, Relay Ch1)};
+\node[st, right=26mm of eopen] (epass) {ENTRY\_CAR\_PASSING\\(Wait clear 250ms)};
+\node[st, below left=14mm and 18mm of idle] (xopen) {EXIT\_OPEN\\(Servo2 $20^\circ$, Relay Ch2)};
+\node[st, right=26mm of xopen] (xpass) {EXIT\_CAR\_PASSING\\(Wait clear 250ms)};
+\node[err, right=34mm of idle] (denied) {DENIED\_FULL / BAD\_CARD\\DENIED\_SOC / ENTRY\_SOC\\(Hold 2.4s + Buzzer)};
 
-\subsection{Device-to-Device Communication}
-\begin{guidance}
-Implementation of BLE (T03) and ESP-NOW (T06): pairing, packet structure, acknowledgement/retransmission mechanism. Provide send/receive logs as evidence.
-\end{guidance}
-\contentplaceholder
+\draw[arr] (idle.155) -- node[lbl, left, xshift=-2pt] {PC \texttt{gate:in:open}\\or Standalone OK} (eopen.245);
+\draw[arr] (eopen.east) -- node[lbl, above] {US Entry $\le 5\text{cm}$} (epass.west);
+\draw[arr] (epass.240) -- node[lbl, right, xshift=2pt] {Clear $\ge 250\text{ms}$\\or 20s timeout} (idle.55);
+\draw[arr] (eopen.300) -- node[lbl, right, pos=0.42] {15s no-car\\timeout} (idle.120);
 
-\subsection{IoT Gateway}
-\begin{guidance}
-Languages and libraries used; data aggregation flow and upload to CoreIOT; receiving commands from CoreIOT and distributing them to devices (T08); AI on the Gateway (T09); local monitoring and control interface (T10); synchronization with the Gateway on CoreIOT (T15).
-\end{guidance}
-\contentplaceholder
+\draw[arr] (idle.205) -- node[lbl, left, xshift=-2pt] {PC \texttt{gate:out:open}\\or Card match} (xopen.115);
+\draw[arr] (xopen.east) -- node[lbl, above] {US Exit $\le 5\text{cm}$} (xpass.west);
+\draw[arr] (xpass.120) -- node[lbl, right, xshift=2pt] {Clear $\ge 250\text{ms}$\\or 20s timeout} (idle.305);
+\draw[arr] (xopen.60) -- node[lbl, right, pos=0.42] {15s timeout} (idle.240);
 
-\subsection{Artificial Intelligence}
-\begin{guidance}
-Present the full pipeline: data collection (number of samples, number of classes, labeling method) → preprocessing → training (tools, model architecture) → evaluation (accuracy, confusion matrix) → export and deployment to the device (model size, inference time). Corresponds to T04, T05, T09, N04.
-\end{guidance}
+\draw[arr, color=PlaceholderRed] (idle.12) -- node[lbl, above, text=PlaceholderRed] {PC \texttt{deny} / Full} (denied.168);
+\draw[arr, color=PlaceholderRed, dashed] (denied.192) -- node[lbl, below] {2.4s expiry} (idle.348);
+\end{tikzpicture}%
+}
+\par
+{\centering\fontsize{11pt}{14pt}\selectfont\itshape Figure 3.3. Finite state machine implemented in \texttt{gate\_node} firmware\par}
+\end{center}
 
-\subsubsection{Data Collection and Preparation}
-\contentplaceholder
+Key firmware mechanisms include:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Dual-Mode PC-Master / Standalone Failover:} While receiving \texttt{\{pc\_hb\}} every $2.5\,\text{s}$ (freshness window \texttt{kPcSyncTimeoutMs = 7500\,ms}), \texttt{gate\_node} delegates entry/exit RFID authorization to the PC Gateway (\texttt{\{in:UID\}} / \texttt{\{out:UID\}}) so plates are validated before opening. If the PC link drops, it falls back seamlessly to local slot-card matching across \texttt{A1}–\texttt{A4}.
+  \item \textbf{Non-Blocking Actuation \& I2C Bus Recovery:} Both SG90 servos step smoothly ($3^\circ$ every $18\,\text{ms}$) and tone patterns execute via non-blocking timers (\texttt{tickServos()}, \texttt{tickBuzzer()}) so ultrasonic bursts and ESP-NOW callbacks never stall. I2C Relay writes perform up to 3 automatic retries (\texttt{OhStemRelay4Ch::writeMask}) to prevent electrical transient dropouts.
+  \item \textbf{Live Guidance Freeze During Transit:} Incoming \texttt{pcAssignedIdx} updates are staged in \texttt{latestIdlePcAssignedIdx} and applied to \texttt{camSlotsState} once the gate returns to \texttt{GATE\_IDLE}, preventing the assigned bay label on the OLED from jumping mid-transit.
+\end{itemize}
 
-\subsubsection{Model Training and Evaluation}
-\contentplaceholder
+\subsubsection{Zone A Ultrasonic Sensor Node (\texttt{slots\_node}, \textbf{T06})}
+\texttt{slots\_node} continuously scans \texttt{A1}–\texttt{A4} in round-robin order via \texttt{UltrasonicBus::SequentialScanner} (\texttt{kBurstSamples=3}, $32\,\text{ms}$ decay gap). Whenever any bay occupancy or fault bitmask changes (after 2 debounce cycles and a 2-strike \texttt{NO\_ECHO} tolerance), or every $750\,\text{ms}$ as a heartbeat, it builds an immutable \texttt{SlotsPacket} snapshot and broadcasts it on ESP-NOW Channel 1.
 
-\subsubsection{Model Deployment}
-\contentplaceholder
+\subsubsection{Guidance Display Node (\texttt{display\_node}, \textbf{T06})}
+\texttt{display\_node} subscribes to \texttt{MSG\_SLOTS\_STATUS}, \texttt{MSG\_GATE\_EVENT}, and \texttt{MSG\_CAMERA\_SLOTS} inside a critical-section RX ISR mailbox (\texttt{portMUX\_TYPE rxMux}). At $200\,\text{ms}$ intervals, \texttt{renderOledScreen()} drives the SH1106 128$\times$64 OLED via \texttt{U8g2}:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Top status bar ($y=0..15$):} Vehicle count (\texttt{XE:x/8}) or inverted banner (\texttt{! CANH BAO !} / \texttt{MO UU TIEN}) plus link badges (\texttt{S+G+P+} for Slots, Gate, and PC freshness timeouts of $5\,\text{s}/5\,\text{s}/7.5\,\text{s}$).
+  \item \textbf{Middle guidance zone ($y=16..46$):} Displays current direction (\texttt{CHI DAN VAO:}, \texttt{VAO -> O A1}, \texttt{RA <- O B1}), turn hint + free ratio (\texttt{QUEO TRAI 7/8} for Zone A or \texttt{DI THANG 4/8} for Zone B), motorbike occupancy (\texttt{A3 B4 M2/10}), and a right-hand target frame (\texttt{A1}–\texttt{B4} or \texttt{FULL}).
+  \item \textbf{Bottom 8-slot bar ($y=48..63$):} Renders 8 compact $14\times 15\,\text{px}$ boxes (\texttt{A1..A4} | \texttt{B1..B4}): solid fill = occupied, double-blinking border = recommended slot, \texttt{!!} = ultrasonic fault. Holding/tapping \texttt{BOOT} sends priority gate overrides (\texttt{CMD\_PRIORITY\_ENTRY} / \texttt{CMD\_PRIORITY\_EXIT}) to \texttt{gate\_node} via ESP-NOW.
+\end{itemize}
+
+\subsubsection{On-Device Web Server (\textbf{T07})}
+\textbf{Not implemented.} Rather than hosting an HTTP server directly on an ESP32-S3, all local operator visualization and control are consolidated on the PC Local IoT Gateway WebApp (\textbf{T10}) to avoid memory fragmentation and Wi-Fi AP/channel contention with ESP-NOW.
+
+\subsection{Device-to-Device Communication (\textbf{T06})}
+All wireless packets share a uniform header (\texttt{magic=0x504B}, \texttt{version=3}, \texttt{msgType}, \texttt{seq}) and trailing 1-byte XOR checksum (\texttt{computeXorChecksum}) in \texttt{EspNowProtocol.h}. Table 3.2 defines the binary packet schemas.
+
+\tablecaption{Table 3.2. ESP-NOW v3 packet definitions (\texttt{EspNowProtocol.h})}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[2.10,l,m]|X[1.50,c,m]|X[5.75,l,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{10.5pt}{13pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11pt}{13.5pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3pt, belowsep=3pt
+}
+  Struct & Direction & Payload Fields (excluding header \& checksum) \\
+  \texttt{SlotsPacket} (type=1) & \texttt{slots} $\rightarrow$ \texttt{gate}, \texttt{display} & \texttt{aCount}, \texttt{aOccupiedMask}, \texttt{aFaultMask}, \texttt{bCount}, \texttt{bOccupiedMask}, \texttt{aDistMm[4]} (mm, \texttt{0xFFFF}=fault) \\
+  \texttt{GatePacket} (type=2) & \texttt{gate} $\rightarrow$ \texttt{display} & \texttt{gateState} (0–8), \texttt{activeCardCount}, \texttt{maxCards}, \texttt{slotCardMask}, \texttt{assignedSlotIdx}, \texttt{priorityActive}, \texttt{entrySensor}, \texttt{exitSensor}, \texttt{entryDistMm}, \texttt{exitDistMm}, \texttt{cardUid[32]} \\
+  \texttt{GateCmdPacket} (type=3) & \texttt{display} $\rightarrow$ \texttt{gate} & \texttt{cmd} (\texttt{1=PRIORITY\_ENTRY}, \texttt{2=PRIORITY\_EXIT}, \texttt{3=CLEAR\_CARDS}), \texttt{arg} \\
+  \texttt{CameraSlotsPacket} (type=4) & \texttt{gate} $\rightarrow$ \texttt{display} & \texttt{pcOnline}, \texttt{bCount}, \texttt{bOccupiedMask}, \texttt{activeSessions}, \texttt{totalCapacity}, \texttt{pcAssignedIdx}, \texttt{motoOccupied}, \texttt{motoCapacity}, \texttt{pcFullAlert} \\
+\end{tblr}
+
+On reception at \texttt{gate\_node}, consecutive sequence numbers (\texttt{pkt.seq}) from \texttt{slots\_node} update \texttt{esp\_rx} and \texttt{esp\_lost} counters whenever gaps occur ($\text{seq} - \text{last\_seq} > 1$), enabling live RF packet-loss computation both locally and on CoreIOT.
+
+\begin{codeblock}
+\begin{Verbatim}[fontsize=\fontsize{9pt}{11pt}\selectfont]
+// ESP-NOW validation & XOR checksum excerpt (EspNowProtocol.h)
+template <typename T>
+inline bool validatePacket(const uint8_t *data, int len, MsgType expectedType, T &outPkt) {
+  if (!data || len != static_cast<int>(sizeof(T))) return false;
+  T tmp; memcpy(&tmp, data, sizeof(T));
+  if (tmp.magic != kMagic || tmp.version != kVersion || tmp.msgType != expectedType) return false;
+  uint8_t csum = computeXorChecksum(reinterpret_cast<const uint8_t *>(&tmp), sizeof(T) - 1U);
+  if (tmp.checksum != csum) return false;
+  outPkt = tmp; return true;
+}
+\end{Verbatim}
+\end{codeblock}
+
+\smartfigure[0.94\textwidth]{assets/espnow-serial-log-terminal-backend.png}{Figure 3.4. Backend startup and bridge logs confirming ONNX ANPR initialization, \texttt{COM8} USB CDC connection, \texttt{[ESPNOW TX:PC\_ONLINE] seq=3348}, \texttt{\{pc\_sync:...\}} frames, and CoreIOT MQTT connection}{}
+
+\subsection{IoT Gateway (\textbf{T08}, \textbf{T10}, \textbf{T15})}
+The PC Local IoT Gateway in \texttt{SmartCarParking-main/backend/} is structured into cleanly isolated FastAPI modules under \texttt{/api/v1}: \texttt{auth}, \texttt{cameras}, \texttt{parking\_lots}, \texttt{parking\_slots}, \texttt{rfid}, \texttt{sessions}, \texttt{plates}, \texttt{ai}, \texttt{coreiot}, \texttt{dashboard}, \texttt{logs}, and \texttt{streaming}. When a driver scans an RFID card on \texttt{gate\_node}:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \texttt{RfidReaderManager} parses \texttt{\{in:UID\}} or \texttt{\{out:UID\}} and invokes \texttt{ingest\_rfid\_event()}.
+  \item On entry, the backend checks capacity and verifies that no active session holds the same card or plate; it runs ANPR with 3 retries ($0.3\,\text{s}$ apart). If no readable plate is returned, it transmits \texttt{\{gate:in:deny\}} so the barrier remains shut; otherwise it assigns the highest-priority free bay (\texttt{A1–A4} $\rightarrow$ \texttt{B1–B4}), reserves it for $20\,\text{s}$ in \texttt{runtime\_store}, sends \texttt{\{pc\_sync:...\}} + \texttt{\{gate:in:open\}}, stores annotated snapshot + latency, and wakes \texttt{CoreIotGatewayService}.
+  \item On exit, the backend fetches the open session for that UID and runs ANPR on \texttt{cam ra}. If plates match, it opens the exit barrier, computes duration/fee, and updates today's revenue; if unreadable or mismatched, it holds the barrier closed, emits \texttt{\{gate:out:deny\}} (\texttt{GATE\_DENIED\_SOC}), flags the session as \texttt{soc\_pending} in \textit{Pending Review}, and triggers \texttt{SOC\_SECURITY\_EXCEPTION} on CoreIOT.
+\end{enumerate}
+
+The local WebApp (\texttt{http://localhost:8010}) exposes five operational panels:
+\needspace{12\baselineskip}
+\vspace{6pt}
+\begin{center}
+  \includegraphics[width=0.92\textwidth,height=0.39\textheight,keepaspectratio]{assets/webapp-live-operations.png}\par
+  {\fontsize{10pt}{12pt}\selectfont (a) \textit{Live Operations}: KPI counters, Entry/Exit Gate Station camera feeds, plate captures, and Pending Review queue}\\[6pt]
+  \includegraphics[width=0.92\textwidth,height=0.39\textheight,keepaspectratio]{assets/webapp-8slot-guidance.png}\par
+  {\fontsize{10pt}{12pt}\selectfont (b) \textit{8-Slot Hybrid Guidance}: Zone A distances (\texttt{A1–A4}), Zone B ROI overlays (\texttt{B4–B1}), \texttt{ESP-NOW rx/loss}, and \texttt{Slot AI ms}}
+\end{center}
+\nopagebreak[4]
+\vspace{2pt}
+{\centering\fontsize{11pt}{14pt}\selectfont\itshape Figure 3.5. Local WebApp \textit{Live Operations} and \textit{8-Slot Hybrid Guidance} interface (\textbf{T10})\par}
+\vspace{6pt}
+
+\smartfigure[0.94\textwidth]{assets/webapp-system-coreiot.png}{Figure 3.6. Local WebApp \textit{Setup \& System} configuration showing CoreIOT MQTT Gateway \texttt{Connected}, 3,338 telemetry transmissions, and 4 logical sub-devices (\textbf{T08}, \textbf{T10})}{}
+
+\subsection{Artificial Intelligence (\textbf{T09})}
+
+\subsubsection{Pre-Trained Models and Bench Calibration Data}
+On-device TinyML collection/export (\textbf{T04}, \textbf{T05}) and GPU inference (\textbf{N04}) are omitted in favor of pre-trained CPU ONNX models stored in \texttt{backend/data/models\_store/}:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{License Plate Detection:} \texttt{LP\_detector.onnx} (79.99\,MB, YOLOv5 single-class \texttt{license\_plate} detector, $640\times 640$ input, \texttt{conf=0.50}, \texttt{max\_boxes=2}).
+  \item \textbf{Character Detection OCR:} \texttt{LP\_ocr.onnx} (80.44\,MB, YOLOv5 character-level detector across digits \texttt{0–9} and uppercase plate letters, $640\times 640$ input, \texttt{conf=0.60}).
+  \item \textbf{Zone B Vehicle Segmentation:} \texttt{yolo11n-seg.onnx} (11.22\,MB, COCO classes \texttt{2=car, 3=motorcycle, 5=bus, 7=truck}, instance masks at $640\times 640$) fused with \textbf{4-bay empty polygon signatures calibrated directly on the physical testbed} via \textit{Calibrate Empty B1–B4}.
+\end{itemize}
+
+\subsubsection{Two-Stage ANPR and Hybrid Zone B Scoring Algorithms}
+In \texttt{yolo\_onnx\_plate\_recognizer.py}, each detected plate bounding box is expanded slightly, optionally deskewed using Hough line angle estimation (\texttt{\_compute\_skew\_angle}), and enhanced via LAB-channel CLAHE (\texttt{clipLimit=2.2}) before running \texttt{LP\_ocr.onnx}. To reduce missing or misread characters under dim 480p webcams, \texttt{\_filter\_char\_detections} retains high-confidence anchor glyphs ($\ge \min(\text{conf}, 0.50)$) to determine median character size $(\text{med\_w}, \text{med\_h})$ and rescues weaker detections ($0.24 \le \text{conf} < 0.50$) that occupy valid non-overlapping character slots along the plate row. Characters are grouped into 1-line or 2-line strings (\texttt{\_assemble\_plate\_text}) and corrected syntactically (\texttt{\_correct\_vn\_plate\_chars}, forcing digits in positions 0–1 and numeric tail blocks while respecting 1- or 2-letter series prefixes).
+
+For Zone B bays \texttt{B1–B4}, \texttt{slot\_camera\_monitor.py} evaluates each normalized 4-point polygon in \texttt{auto} mode at $2.0\,\text{s}$ intervals:
+\[
+\text{occupied} = \left(y_{\text{score}} \ge 0.14\right) \;\lor\; \left(d_{\text{score}} \ge 0.22\right)
+\]
+where $y_{\text{score}}$ rewards bottom-center mask overlap inside the polygon (mitigating tall-car perspective spill into adjacent bays) and $d_{\text{score}}$ measures appearance deviation against the calibrated empty floor:
+\[
+\begin{aligned}
+d_{\text{score}} =\;& 0.35\,D_{\text{Bhatt}}(\mathbf{H}_{\text{cur}}, \mathbf{H}_{\text{base}}) + 0.35\,\min(1, 7.5\,\Delta\text{edge}) \\
+& + 0.24\,\min\!\left(1, \frac{\Delta\sigma_{\text{gray}}}{56}\right) + 0.06\,\min\!\left(1, \frac{\Delta\mu_{\text{gray}}}{110}\right)
+\end{aligned}
+\]
+with neutral pixels ($S < 64$) collapsed to a shared bin (\texttt{achrom\_v2}) so white-balance shifts on empty floors remain stable. Two consecutive matching cycles (\texttt{slot\_ai\_hysteresis\_cycles=2}) confirm occupancy transitions.
+
+\subsubsection{Model Deployment and AI Lab Diagnostics}
+ONNX Runtime CPU sessions load once at FastAPI startup (\texttt{Loaded recognizer: ...YoloOnnxPlateRecognizer}), keeping runtime dependencies minimal (no PyTorch installation required). Operators inspect live ANPR bounding boxes, confidence percentages, polygon overlays, and inference latencies inside \textit{Setup \& System $\rightarrow$ AI Lab}.
+
+\needspace{12\baselineskip}
+\vspace{6pt}
+\begin{center}
+  \includegraphics[width=0.92\textwidth,height=0.39\textheight,keepaspectratio]{assets/webapp-ai-lab-live-camera.png}\par
+  {\fontsize{10pt}{12pt}\selectfont (a) \textit{Live Camera AI Test}: Entry webcam (\texttt{cam vao}) detecting plate \texttt{60A-915.43} (\texttt{60A91543} at 63\%)}\\[6pt]
+  \includegraphics[width=0.92\textwidth,height=0.39\textheight,keepaspectratio]{assets/webapp-ai-lab-slotB.png}\par
+  {\fontsize{10pt}{12pt}\selectfont (b) \textit{Live Camera Slot AI Test}: Overhead \texttt{cam slot B} evaluating \texttt{B4..B1} calibrated ROIs (\texttt{89.3 ms}, \texttt{Free 2/4})}
+\end{center}
+\nopagebreak[4]
+\vspace{2pt}
+{\centering\fontsize{11pt}{14pt}\selectfont\itshape Figure 3.7. Interactive computer vision sandbox tests inside WebApp \textit{AI Lab} (\textbf{T09})\par}
+\vspace{6pt}
 
 \subsection{CoreIOT Platform}
-\begin{guidance}
-Each subsection must include screenshots of the configuration and of the system actually working.
-\end{guidance}
 
-\subsubsection{Device Profile, Template and Dashboard (T11)}
-\contentplaceholder
+\subsubsection{Gateway Provisioning, Virtual Sub-Devices, and Dashboard (\textbf{T11}, \textbf{T15})}
+In \texttt{app.coreiot.io}, a single gateway device \texttt{SmartParking\_PC\_Gateway} is created with the \textit{Is gateway} flag enabled. Upon MQTT connection, \texttt{CoreIotGatewayService} publishes \texttt{v1/gateway/connect}, automatically provisioning four logical sub-devices: \texttt{SmartParking\_Gateway} (\texttt{gateway}), \texttt{Gate\_Node\_01} (\texttt{gate}), \texttt{Sensor\_Zone\_A} (\texttt{ultrasonic}), and \texttt{Camera\_Zone\_B} (\texttt{camera\_ai}). Importing \texttt{CoreIOT\_Dashboard\_SmartParking.json} constructs a 16-widget dashboard (KPI cards for \texttt{free\_car\_slots}, \texttt{occupancy\_pct}, \texttt{recommended\_slot}, \texttt{lot\_status}, \texttt{moto\_free}, \texttt{today\_revenue}; latest Zone A/Zone B state tables; Gate telemetry; timeseries charts for occupancy and \texttt{ai\_slot\_latency\_ms} / \texttt{espnow\_loss\_pct}; an alarm widget targeting all sub-devices via entity alias \texttt{All\_SmartParking\_Nodes}; and 4 RPC buttons for remote entry/exit gates and motorbike counter $\pm 1$).
 
-\subsubsection{RuleChain (T12) and Notification Alerts (T13)}
-\begin{guidance}
-Include a screenshot of the RuleChain, and explain each processing node, the trigger conditions, the alert thresholds and the notifications received.
-\end{guidance}
-\contentplaceholder
+\smartfigure[0.94\textwidth]{assets/coreiot-devices.png}{Figure 3.8. CoreIOT Entities view showing \texttt{SmartParking\_PC\_Gateway} (\texttt{Is gateway} checked) and four auto-synced virtual sub-devices (\textbf{T15})}{}
 
-\subsubsection{OTA Firmware Update (T14)}
-\begin{guidance}
-The process of packaging and uploading firmware to CoreIOT, assigning it to devices, and the device download and update process; logs and firmware versions before/after the update.
-\end{guidance}
-\contentplaceholder
+\needspace{12\baselineskip}
+\vspace{6pt}
+\begin{center}
+  \includegraphics[width=0.92\textwidth,height=0.40\textheight,keepaspectratio]{assets/coreiot-dashboard-1.png}\par
+  {\fontsize{10pt}{12pt}\selectfont (a) Top Dashboard panels: KPI summaries, 4 two-way RPC buttons, Zone A ultrasonic table, and Zone B Camera AI table}\\[6pt]
+  \includegraphics[width=0.92\textwidth,height=0.40\textheight,keepaspectratio]{assets/coreiot-dashboard-2.png}\par
+  {\fontsize{10pt}{12pt}\selectfont (b) Lower Dashboard panels: Occupancy history, Slot AI latency/ESP-NOW charts, Gate telemetry, and Alarms table}
+\end{center}
+\nopagebreak[4]
+\vspace{2pt}
+{\centering\fontsize{11pt}{14pt}\selectfont\itshape Figure 3.9. CoreIOT 16-widget Smart Car Parking remote monitoring and RPC control Dashboard (\textbf{T11})\par}
+\vspace{6pt}
 
-\subsection{Advanced Features}
-\begin{guidance}
-Present the features N01–N07 your group has implemented (if any). If none, write “Not implemented”.
-\end{guidance}
-\contentplaceholder
+\subsubsection{25-Node RuleChain and Threshold Alerting (\textbf{T12}, \textbf{T13})}
+Importing \texttt{CoreIOT\_RuleChain\_SmartParking.json} and setting it as Root Rule Chain deploys 25 interconnected rule nodes:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \texttt{Message Type Switch} routes \texttt{POST\_ATTRIBUTES\_REQUEST}, \texttt{POST\_TELEMETRY\_REQUEST}, \texttt{RPC\_CALL\_FROM\_SERVER\_TO\_DEVICE}, and \texttt{TO\_SERVER\_RPC\_REQUEST}.
+  \item After \texttt{Save Timeseries}, four parallel filter branches evaluate real-time thresholds:
+  \begin{itemize}[leftmargin=1.2em, itemsep=1pt]
+    \item \textbf{Full Lot Interlock:} \texttt{Has is\_full?} $\rightarrow$ \texttt{is\_full == 1?} creates/clears \texttt{PARKING\_LOT\_FULL} and routes through \texttt{Build RPC: set\_full\_alert (FULL/NORMAL)} $\rightarrow$ \texttt{Send Auto Gate RPC} so the OLED and gate hardware lock/unlock in sync.
+    \item \textbf{Near-Full Warning:} \texttt{Has occupancy\_pct?} $\rightarrow$ \texttt{Occupancy >= 85\%?} manages \texttt{PARKING\_NEAR\_FULL} (MINOR).
+    \item \textbf{Security Exception:} \texttt{Has soc\_alert?} $\rightarrow$ \texttt{Is SOC Alert Active?} raises/clears \texttt{SOC\_SECURITY\_EXCEPTION} (CRITICAL) with \texttt{propagate=true} so alarms propagate cleanly to Gateway/Dashboard views.
+    \item \textbf{RF Health Warning:} \texttt{Has espnow\_loss\_pct?} $\rightarrow$ \texttt{ESP-NOW Loss > 20\%?} raises/clears \texttt{ESPNOW\_PACKET\_LOSS\_HIGH} (WARNING) with alarm propagation enabled.
+  \end{itemize}
+\end{enumerate}
+
+\smartfigure[0.94\textwidth]{assets/coreiot-rulechain.png}{Figure 3.10. CoreIOT 25-node \textit{SmartParking Rule Chain} set as Root Rule Chain (\textbf{T12})}{}
+
+\smartfigure[0.88\textwidth]{assets/coreiot-alarms.png}{Figure 3.11. Triggered CoreIOT alarms (\texttt{PARKING\_LOT\_FULL} Critical and \texttt{SOC\_SECURITY\_EXCEPTION} Major) in the Dashboard widget (\textbf{T13})}{}
+
+\subsubsection{OTA Firmware Update (\textbf{T14})}
+\textbf{Not implemented.} Firmware images are compiled and flashed deterministically over USB via PlatformIO (\texttt{nap\_tat\_ca.ps1}) rather than CoreIOT OTA, avoiding wireless flash stalls on \texttt{gate\_node} which operates an active USB CDC serial link.
+
+\subsection{Advanced Features (\textbf{N06})}
+As the claimed bonus element (\textbf{N06}: \textit{Custom-designed dashboard able to detect and record events}), our WebApp goes beyond raw sensor plotting by implementing automated event detection, security exception recording, and multi-source auditing:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Entry/Exit Plate Comparison \& SOC Queue:} Every valid entry records an annotated plate snapshot (\texttt{entry\_image\_url}), timestamp, and card UID in SQLite. At exit, \texttt{rfid/service.py} normalizes the exit OCR result and verifies equality against the active session. Any mismatch or unreadable exit plate holds the exit barrier, captures \texttt{exit\_image\_url}, transitions the session to \texttt{gate\_decision="soc\_pending"}, and alerts operators inside the \textit{Pending Review} queue with side-by-side reference/capture comparison and \textit{Approve \& Open} / \textit{Hold Vehicle} actions.
+  \item \textbf{Persistent Audit Logging:} RFID swipes, VIP priority opens, CoreIOT RPC invocations (\texttt{coreiot\_rpc}), and SOC operator resolutions are timestamped into the \texttt{audit\_logs} table and inspectable under \textit{Analytics \& Logs}.
+\end{itemize}
+
+\smartfigure[0.88\textwidth]{assets/webapp-soc-review.png}{Figure 3.12. WebApp \textit{Exception Review} modal (\texttt{Session \#63}) highlighting swapped-plate detection (\texttt{30K48206 -> 51A76328}) with Entry vs. Exit snapshots and operator buttons (\textbf{N06})}{}
 
 % ==============================================================================
 % CHAPTER 4. SYSTEM MEASUREMENT AND TESTING
@@ -726,46 +1112,86 @@ Present the features N01–N07 your group has implemented (if any). If none, wri
 \newpage
 \chaptersection{SYSTEM MEASUREMENT AND TESTING}
 
-\begin{guidance}
-This chapter verifies the objectives in Section 1.3 with actual measurement data, rather than simply stating that “the system works well”. Each measurement should be repeated several times, reporting the mean, minimum and maximum values.
-\end{guidance}
+\subsection{Test Environment and Experimental Scenarios}
+All measurements reported in this chapter were collected live on the assembled 8-bay physical benchtop testbed under controlled indoor testing across six repeatable experimental scenarios (\textbf{S1}–\textbf{S6}) verifying Objectives \textbf{O1}–\textbf{O5}.
 
-\subsection{Test Environment and Scenarios}
-\begin{guidance}
-Describe the test space, number of devices, distances and network conditions; list the scenarios (e.g., continuous 24-hour operation, Wi-Fi disconnection, simulated threshold violations…).
-\end{guidance}
-\contentplaceholder
+\textbf{Test Environment Setup:}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Hardware bench:} 3 YoloUNO ESP32-S3 nodes mounted permanently on the physical 8-bay board (\texttt{slots\_node} on COM7, \texttt{gate\_node} on COM8 powered via an external 5V rail, \texttt{display\_node} on COM16), indoor room ambient LED illumination, 8 bays (\texttt{A1–A4} ultrasonic array and \texttt{B1–B4} monitored overhead by \texttt{cam slot B}), 9 die-cast 1:64 scale cars fitted with printed \textit{Arial Narrow Bold} Vietnamese plates (\texttt{v2\_AI} layout), and Mifare RFID cards.
+  \item \textbf{Gateway \& Network:} Windows 11 laptop running FastAPI + ONNX Runtime CPU inference at \texttt{http://localhost:8010}, linked via Wi-Fi/LAN to CoreIOT Cloud (\texttt{app.coreiot.io:1883}, background interval $3.0\,\text{s}$ plus immediate dirty-event wake-up).
+\end{itemize}
+
+\textbf{Measurement Scenarios Conducted:}
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{S1 — Zone A (Ultrasonic) vs. Zone B (Camera AI) Occupancy Comparison:}
+    Calibrated the empty \texttt{B1–B4} floor baseline in \texttt{Auto} mode, then evaluated centered placement (10 trials/zone), angled ($\sim 20\text{–}30^\circ$, 20 trials in Zone A), left/right lateral offset, shallow half-bay depth, mild shadow/glare, and extreme dim lighting (near night-lamp darkness). Recorded CoreIOT \texttt{ai\_slot\_latency\_ms} timeseries and timed 40 live WebApp bay state transitions ($10$ empty $\rightarrow$ occupied and $10$ occupied $\rightarrow$ empty per zone).
+  \item \textbf{S2 — Edge AI ANPR Accuracy, Focal Stability \& Check-In Latency:}
+    Audited $N=70$ live gate scans stored in SQLite \texttt{parking.db} ($50$ Entry reads on \texttt{cam vao} and $20$ Exit reads on \texttt{cam ra}) at the calibrated $5.0\,\text{cm}$ stopping mark, plus negative tests (covered plates, out-of-focus placement, mismatched cards/vehicles) and steady-state online check-in latency (\texttt{last\_check\_in\_ms}) captured on CoreIOT \texttt{SmartParking\_Gateway}.
+  \item \textbf{S3 — ESP-NOW Stability on Fixed Testbed Topology:}
+    Monitored live \texttt{espnow\_rx} and \texttt{espnow\_loss\_pct} counters on WebApp and CoreIOT \texttt{Sensor\_Zone\_A} across idle operation, frequent Zone A ultrasonic bay insertions/removals, and heavy AI + CoreIOT bursts ($32{,}950\text{–}33{,}450+$ received packets on the permanently mounted benchtop geometry).
+  \item \textbf{S4 — End-to-End CoreIOT Telemetry \& RPC Latency:}
+    Timed 20 bay transition propagations ($10$ Zone A + $10$ Zone B) from physical vehicle move to CoreIOT Dashboard update, and executed remote gate/motorbike RPC invocations (\texttt{open\_entry}, \texttt{open\_exit}, \texttt{set\_full\_alert}) logged in \texttt{audit\_logs}.
+  \item \textbf{S5 — PC Gateway Disconnect Failover \& Recovery (3 trials):}
+    Terminated the PC FastAPI backend (\texttt{Ctrl+C}) while \texttt{gate\_node} remained externally powered and measured the switch duration until \texttt{display\_node} OLED transitioned from \texttt{S+G+P+} (\texttt{XE:x/8}) to standalone fallback \texttt{S+ G+} (\texttt{BAI XE [x/4]}), verified manual gate opening via the \texttt{BOOT} priority button, and restarted the backend to confirm automatic COM8 + CoreIOT recovery.
+  \item \textbf{S6 — CoreIOT RuleChain Threshold Alarm Raise/Clear Timing (10 trials):}
+    Measured activation ($5$ trials) and automatic clear ($5$ trials) latencies on the CoreIOT Alarms widget for \texttt{PARKING\_LOT\_FULL} ($8/8$ bays occupied $\leftrightarrow$ $7/8$ cleared), plus verified live \texttt{SOC\_SECURITY\_EXCEPTION} escalation on swapped-plate exits.
+\end{enumerate}
 
 \subsection{Measurement Results}
-\begin{guidance}
-Suggested metrics: end-to-end latency (sensor → dashboard), control latency (dashboard → device), packet loss rate (ESP-NOW, BLE), transmission range, AI model accuracy and inference time, OTA update time, alert response time, power consumption. Present them in tables with charts.
-\end{guidance}
+Tables 4.1 and 4.2 consolidate all empirical metrics recorded across Scenarios \textbf{S1}–\textbf{S6}. Figures 4.1 and 4.2 plot the latency distributions, environmental accuracy comparisons, 40 timed WebApp transitions, and live CoreIOT cloud telemetry curves.
 
-\tablecaption{Table 4.1. Summary of measurement results}
+\tablecaption{Table 4.1. Summary of end-to-end system measurement results}
+
+\begin{longtblr}{
+  width=\textwidth,
+  colspec={|X[0.55,c,m]|X[3.10,l,m]|X[1.25,c,m]|X[1.25,c,m]|X[1.65,c,m]|X[1.55,c,m]|},
+  rowhead=1,
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{10pt}{12.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{10.5pt}{13pt}\selectfont\bfseries, halign=c},
+  leftsep=4pt, rightsep=4pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  No. & Metric & Sample Scope & Observed Mean & Min / Max & Target (Obj.) \\
+  1 & ESP-NOW packet loss \texttt{espnow\_loss\_pct} (\%) & 3 load phases (32,950–33,450+ rx) & 0.02\% cum. (0.00\% window) & 0.00\% / 0.02\% & $< 2.0\%$ (\textbf{O1}) \\
+  2 & Zone B \texttt{Slot AI} inference latency (ms) & CoreIOT timeseries & 75.9\,ms & 70.0 / 110.0\,ms (idle 70–79) & $< 250\,\text{ms}$ (\textbf{O2}) \\
+  3 & Entry ANPR + gate open latency (\texttt{last\_check\_in\_ms}) & 1 online steady-state sample & 1,051.0\,ms & 1,051.0 / 1,051.0\,ms & $< 1{,}500\,\text{ms}$ (\textbf{O3}) \\
+  4 & Entry/Exit ANPR exact plate accuracy (\%) & $N=70$ scans (50 in, 20 out) & 88.6\% (62/70) [14/15 Dec 16] & 85.0\% (Exit) / 90.0\% (Entry) & $\ge 85\%$ (\textbf{O3}) \\
+  5 & Sensor / Zone AI $\rightarrow$ CoreIOT Dashboard (ms) & $N=20$ (10 A + 10 B) & 590.0\,ms (0.59\,s) & 430 / 800\,ms (A: 510–800) & $< 3{,}500\,\text{ms}$ (\textbf{O4}) \\
+  6 & CoreIOT RPC button $\rightarrow$ SG90 servo actuation (ms) & Visual + \texttt{audit\_logs} & $< 100\,\text{ms}$ ($< 0.1\,\text{s}$) & $< 100\,\text{ms}$ (instantaneous) & $< 2{,}000\,\text{ms}$ (\textbf{O4}) \\
+  7 & RuleChain threshold alarm raise / clear (s) & $N=10$ (5 raise, 5 clear) & 0.77\,s (0.84\,s / 0.70\,s) & 0.64\,s / 0.95\,s & $< 5.0\,\text{s}$ (\textbf{O4}) \\
+  8 & Standalone failover switch time after PC stop (s) & $N=3$ trials & 7.59\,s & 7.54\,s / 7.65\,s & $\le 8.0\,\text{s}$ (\textbf{O5}) \\
+\end{longtblr}
+
+\tablecaption{Table 4.2. Side-by-side experimental benchmark: Zone A (Ultrasonic) vs. Zone B (Camera AI)}
 
 \begin{tblr}{
   width=\textwidth,
-  colspec={|X[0.70,c,m]|X[3.054,l,m]|X[1.30,c,m]|X[1.50,c,m]|X[1.30,c,m]|X[1.50,c,m]|},
+  colspec={|X[2.45,l,m]|X[3.45,l,m]|X[3.45,l,m]|},
   hlines={0.4pt, TableBorder},
   vlines={0.4pt, TableBorder},
-  cells={font=\fontsize{12pt}{14.5pt}\selectfont},
-  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{12pt}{14.5pt}\selectfont\bfseries, halign=c},
+  cells={font=\fontsize{10pt}{12.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{10.5pt}{13pt}\selectfont\bfseries, halign=c},
   leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
 }
-  No. & Metric & No. of trials & Mean & Min / Max & Target \\
-  1 & Sensor → dashboard latency (ms) & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[< …]} \\
-  2 & ESP-NOW packet loss (\%)        & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[< …]} \\
-  3 & AI model accuracy (\%)           & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[> …]} \\
-  4 & OTA update time (s)              & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]} & \placeholder{[…]}   \\
+  Evaluation Criterion & Zone A (4x Ultrasonic, \texttt{A1–A4}) & Zone B (1x Overhead Cam AI, \texttt{B1–B4}) \\
+  Detection principle & 40\,kHz acoustic ToF ($\le 6.5\,\text{cm}$, 2-cycle debounce) & \texttt{yolo11n-seg} + Calibrated HSV/Canny/LAB Baseline \\
+  Centered placement accuracy (\%) & 100\% (10/10 trials) & 100\% (10/10 trials) \\
+  Angled / off-center accuracy (\%) & \textbf{15\%} angled (3/20); 100\% left/right offset; \textbf{0\%} shallow half-bay & \textbf{100\%} across angled, lateral offset, and shallow half-bay \\
+  Dim / shadowed lighting accuracy (\%) & \textbf{100\%} (completely invariant to ambient lighting) & \textbf{100\%} under mild shadows/glare; \textbf{0\%} (fails) in near-dark night-lamp light (no IR) \\
+  Average WebApp transition response (s) & \textbf{2.43\,s} overall ($N=20$: Enter 2.52\,s [2.32–2.67], Exit 2.35\,s [2.12–2.59]) & \textbf{2.96\,s} overall ($N=20$: Enter 2.44\,s [2.28–2.59], Exit 3.48\,s [3.25–3.68]) \\
 \end{tblr}
 
-\figureplaceholder{Figure 4.1. Chart of \placeholder{[…]}}
+\smartfigure[0.96\textwidth]{assets/chart-results.png}{Figure 4.1. Experimental benchmark summary: (a) end-to-end latencies vs. engineering targets, (b) Zone A vs. Zone B occupancy accuracy across placement and lighting stress tests, and (c) WebApp state-transition boxplots across 40 timed trials}{}
+
+\smartfigure[0.96\textwidth]{assets/AI-delay-zoneB.png}{Figure 4.2. Live CoreIOT time-series telemetry verifying Zone B \texttt{Slot AI} processing delay (mean $75.9\,\text{ms}$, $70\text{–}79\,\text{ms}$ idle, active peaks $85\text{–}110\,\text{ms}$) and $0\%$ windowed ESP-NOW loss}{}
 
 \subsection{Evaluation}
-\begin{guidance}
-Compare the results with the objectives, explain why any targets were not met, and describe the errors encountered during testing and how they were resolved.
-\end{guidance}
-\contentplaceholder
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Objective Verification (\textbf{O1}–\textbf{O5}):} All five quantitative objectives in Section 1.3 were satisfied on live hardware. ESP-NOW link loss remained at $0.00\text{–}0.02\%$ across $>33{,}450$ received packets (\textbf{O1} target $<2.0\%$). Zone B \texttt{Slot AI} inference averaged $75.9\,\text{ms}$ ($70\text{–}110\,\text{ms}$, well below $250\,\text{ms}$, \textbf{O2}). Exact ANPR plate accuracy reached $88.6\%$ ($62/70$) across all stored gate runs and $93.3\%$ ($14/15$) in the latest Dec 16 batch (exceeding $\ge 85\%$), with OCR confidence spanning $33.4\%\text{–}74.0\%$ (mean $60.8\%$, predominantly $50\text{–}60\%$ at the $5\,\text{cm}$ line) and $100\%$ rejection on covered plates or mismatched cards; steady-state online check-in latency measured $1{,}051.0\,\text{ms}$ ($<1{,}500\,\text{ms}$, \textbf{O3}). CoreIOT telemetry averaged $590\,\text{ms}$ ($430\text{–}800\,\text{ms}$ vs. $<3{,}500\,\text{ms}$), RPC barrier commands actuated physically in $<100\,\text{ms}$, and RuleChain alarms raised/cleared in $0.77\,\text{s}$ mean ($0.64\text{–}0.95\,\text{s}$ vs. $<5.0\,\text{s}$, \textbf{O4}). Finally, PC disconnect failover switched the OLED cleanly to standalone A1–A4 operation in $7.59\,\text{s}$ mean ($7.54\text{–}7.65\,\text{s}$ vs. $\le 8.0\,\text{s}$, \textbf{O5}). Note that all nodes are permanently fixed on the $0.5\text{–}1\,\text{m}$ benchtop model, so extended $5\,\text{m}$ RF obstruction runs were outside physical testbed geometry.
+  \item \textbf{Zone A (Ultrasonic) vs. Zone B (Camera AI) Trade-offs:} When cars parked neatly centered, both zones achieved $100\%$ accuracy. However, geometric tolerance differed sharply: Zone A's 40\,kHz acoustic beams reflected away from angled glossy toy-car rears ($15\%$ detection across 20 angled trials) and missed vehicles parked only halfway into a bay ($0\%$), whereas calibrated overhead ROI differencing in Zone B achieved $100\%$ on angled, lateral, and half-bay placements. Conversely, ultrasonic sensors were completely immune to lighting changes, while the budget 480p webcam in Zone B handled mild shadows/glare but failed completely in near-dark night-lamp conditions due to the absence of IR illumination. Furthermore, hardware ultrasonic transitions reach the OLED via ESP-NOW in $<0.5\,\text{s}$, while observed WebApp transition times ($2.43\,\text{s}$ Zone A vs. $2.96\,\text{s}$ Zone B) reflect browser polling plus Zone B's $2.0\,\text{s} \times 2$ hysteresis cycles—showing an asymmetric $2.44\,\text{s}$ enter vs. $3.48\,\text{s}$ exit response due to manual car extraction timing relative to the 2\,s AI tick.
+  \item \textbf{Integration Issues \& Practical Mitigations:} Five real bench issues were diagnosed and resolved during testing: (1) adding an external 5V rail to \texttt{gate\_node} eliminated brownout resets when dual SG90 servos and relays switched concurrently; (2) upgrading printed miniature plates to \textit{Arial Narrow Bold} (\texttt{v2\_AI}) plus character anchor rescue and Vietnamese grammar correction lifted exact OCR reliability above $88\%$; (3) keeping \texttt{anpr\_use\_appearance\_compare=false} prevented 480p auto-exposure color shifts from raising false SOC holds; (4) fixed-focus webcams require vehicles to align closely with the $5.0\,\text{cm}$ stopping mark (outside focus, confidence drops below $30\%$ or yields \texttt{plate\_unreadable}); and (5) removing the deprecated \texttt{propagateToOwnerHierarchy} property from \texttt{TbCreateAlarmNode} JSON definitions resolved CoreIOT \texttt{v.4.3.1.9} RuleChain \texttt{OnStart} failures immediately.
+\end{itemize}
 
 % ==============================================================================
 % CHAPTER 5. CONCLUSION AND FUTURE WORK
@@ -774,22 +1200,39 @@ Compare the results with the objectives, explain why any targets were not met, a
 \chaptersection{CONCLUSION AND FUTURE WORK}
 
 \subsection{Achieved Results}
-\begin{guidance}
-Summarize the features completed against those proposed in Section 1.4 (a table may be used: Feature – Status Completed/Partial/Not implemented).
-\end{guidance}
-\contentplaceholder
+Across hardware, embedded firmware, local edge AI, and CoreIOT cloud services, all ten proposed functional requirements (\texttt{F01}–\texttt{F10}) have been implemented and integrated into an end-to-end prototype. Table 5.1 summarizes completion status across all planned deliverables.
+
+\tablecaption{Table 5.1. Summary of feature completion status}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[0.85,c,m]|X[4.50,l,m]|X[1.90,c,m]|X[2.10,c,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{11pt}{13.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{11.5pt}{14pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3.5pt, belowsep=3.5pt
+}
+  Feature & Summary & Status & Code / Element \\
+  F01–F04 & 3-node YoloUNO firmware, ultrasonic Zone A, ESP-NOW v3, OLED 8-slot + turn guidance & Completed & \textbf{T06} \\
+  F05–F07 & PC FastAPI Gateway, YOLOv5 ANPR, Zone B Hybrid AI, WebApp UI \& SOC Audit & Completed & \textbf{T08, T09, T10, N06} \\
+  F08–F10 & CoreIOT MQTT Gateway sync (4 sub-devices), 16-widget Dashboard, 25-node RuleChain \& Alarms & Completed & \textbf{T11, T12, T13, T15} \\
+  Ch. 4 Benchmarks & Live experimental benchmarks \& video evidence & Completed & \textbf{O1–O5} verified (Tables 4.1–4.2, Figs. 4.1–4.2) \\
+\end{tblr}
 
 \subsection{Limitations}
-\begin{guidance}
-Honestly present the limitations in terms of technique, test scale and stability.
-\end{guidance}
-\contentplaceholder
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Hardware \& environmental boundaries:} Budget 480p manual-focus webcams require close alignment with the $5.0\,\text{cm}$ gate focus plane and lack IR night vision under near-dark room lighting (requiring \texttt{anpr\_use\_appearance\_compare=false}). Ultrasonic bays in Zone A also exhibit narrow acoustic cones on sharp vehicle angles ($15\%$ angled hit rate) or shallow half-bay entries.
+  \item \textbf{PC dependency for AI and cloud gateway:} Although \texttt{gate\_node} maintains local Zone A operation during PC downtime, ANPR plate verification, Zone B camera monitoring, and CoreIOT synchronization depend on the host laptop running the FastAPI gateway.
+  \item \textbf{Scale and wiring constraints:} Designed for a fixed-geometry 8-car-bay indoor benchtop model ($0.5\text{–}1\,\text{m}$ node spacing); Zone A ultrasonic sensors require physical overhead/rear mounting brackets per bay, and \texttt{gate\_node} requires USB CDC + external 5V power rather than OTA updates (\textbf{T14}).
+\end{enumerate}
 
 \subsection{Future Work}
-\begin{guidance}
-Propose feasible, specific directions for further development (e.g., adding battery power, scaling up the number of nodes, field deployment…).
-\end{guidance}
-\contentplaceholder
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Embedded Edge AI Gateway + RTSP/WebRTC cameras:} Migrate the FastAPI + ONNX gateway to an embedded edge computer (e.g., NVIDIA Jetson Orin Nano or Raspberry Pi 5) paired with 1080p IR-cut RTSP cameras via MediaMTX WebRTC (already scaffolded in the backend architecture), enabling outdoor deployment and re-enabling vehicle color + Re-ID verification at exit.
+  \item \textbf{Battery power \& CoreIOT OTA (\textbf{T14}):} Add deep-sleep power budgeting and LiFePO4/solar supply to wireless Zone A sensor nodes, and add Wi-Fi OTA provisioning for maintenance updates on \texttt{slots\_node} and \texttt{display\_node}.
+  \item \textbf{Automated license-plate + Zone B slot tracking:} Bind each vehicle's recognized plate to its exact occupied bay across Zone B using overhead tracking rather than soft first-free reservation alone.
+\end{enumerate}
 
 % ==============================================================================
 % CHAPTER 6. SOURCE CODE USER GUIDE
@@ -797,53 +1240,73 @@ Propose feasible, specific directions for further development (e.g., adding batt
 \newpage
 \chaptersection{SOURCE CODE USER GUIDE}
 
-\begin{guidance}
-The content of this chapter must be consistent with the README.md file on GitHub. Goal: someone else should be able to install and run the system on their own just by following the instructions.
-\end{guidance}
-
 \subsection{Repository Link and Directory Structure}
 Source code repository: \GitHubRepo\par
 
 \begin{codeblock}
-\begin{Verbatim}[fontsize=\fontsize{10pt}{10.5pt}\selectfont]
-iot-project/
-├── firmware/
-│   ├── node_sensor/      # Sensor node firmware
-│   └── node_actuator/    # Actuator node firmware
-├── gateway/              # IoT Gateway source code (PC / Raspberry Pi)
-├── ai/                   # Data, training notebooks, exported models
-├── coreiot/              # Exported dashboard and RuleChain files (JSON)
-├── docs/                 # Images, diagrams
+\begin{Verbatim}[fontsize=\fontsize{8.8pt}{10.5pt}\selectfont]
+SmartCarParking-main/
+├── backend/
+│   ├── app/
+│   │   ├── core/config.py              # Env settings (ports, AI thresholds, CoreIOT)
+│   │   ├── modules/                    # auth, cameras, parking_lots, parking_slots,
+│   │   │                               # rfid, sessions, plates, ai, coreiot, logs
+│   │   └── services/
+│   │       ├── yolo_onnx_plate_recognizer.py  # 2-stage YOLOv5 ONNX ANPR engine
+│   │       ├── slot_camera_monitor.py  # Zone B YOLOv11n-seg + baseline monitor
+│   │       ├── rfid_usb_reader.py      # Non-blocking COM8 serial bridge & queue
+│   │       └── coreiot_gateway.py      # CoreIOT MQTT Gateway (4 sub-devices)
+│   ├── data/models_store/              # LP_detector, LP_ocr, yolo11n-seg (.onnx)
+│   ├── .env.example
+│   └── requirements.txt
+├── frontend/renderer/                  # Static WebApp HTML/CSS/ES-module JS (:8010)
+├── test có đụng webapp/                 # PlatformIO 3-node ESP32-S3 firmware
+│   ├── include/{EspNowProtocol.h, UltrasonicSensorBus.h}
+│   ├── src/{gate_node, slots_node, display_node}/main.cpp
+│   ├── nap_tat_ca.ps1                  # Batch flash script for COM7/COM8/COM16
+│   └── platformio.ini
+├── CoreIOT_Dashboard_SmartParking.json # Importable 16-widget CoreIOT Dashboard
+├── CoreIOT_RuleChain_SmartParking.json # Importable 25-node CoreIOT RuleChain
+├── HUONG_DAN_VAN_HANH_VA_COREIOT.md    # Operator guide & video checklist
+├── run_backend.bat / run_backend.ps1   # One-click local backend launcher
 └── README.md
 \end{Verbatim}
 \end{codeblock}
 
-{\fontsize{11pt}{14pt}\selectfont\itshape\color{MutedGray}(The structure above is for reference only; adapt it to your actual project.)\par}
-
 \subsection{Environment Requirements}
-\begin{guidance}
-Required hardware; software and versions (PlatformIO/Arduino IDE, Python, libraries…).
-\end{guidance}
-\contentplaceholder
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Firmware Toolchain:} PlatformIO Core (or VS Code PlatformIO IDE), Espressif32 platform, board profile \texttt{yolo\_uno} (\texttt{ESP32-S3}), library \texttt{olikraus/U8g2@\textasciicircum 2.36.0}, USB CDC drivers for \texttt{COM7}, \texttt{COM8}, and \texttt{COM16}.
+  \item \textbf{Gateway Software (Python 3.10+):} \texttt{fastapi==0.116.1}, \texttt{uvicorn[standard]==0.35.0}, \texttt{sqlalchemy==2.0.43}, \texttt{onnxruntime==1.27.0}, \texttt{opencv-python-headless==4.12.0.88}, \texttt{numpy==2.2.6}, \texttt{pyserial==3.5}, \texttt{paho-mqtt==2.1.0}, \texttt{pyjwt==2.10.1}, \texttt{python-dotenv==1.1.1}.
+\end{itemize}
 
 \subsection{Installation and Configuration}
-\begin{guidance}
-Steps to clone, install libraries, configure Wi-Fi and the device access tokens on CoreIOT, and import the dashboard and RuleChain. \textbf{Do not push real passwords or tokens to GitHub} – use sample configuration files (e.g., config.example.h, .env.example).
-\end{guidance}
-\contentplaceholder
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item Clone the repository and create a Python virtual environment inside \texttt{SmartCarParking-main/}, then install \texttt{backend/requirements.txt}.
+  \item Copy \texttt{backend/.env.example} to \texttt{backend/.env} (never commit real \texttt{.env}, \texttt{parking.db}, or tokens to Git). Verify \texttt{RFID\_USB\_PORT=COM8} and \texttt{ANPR\_USE\_APPEARANCE\_COMPARE=false}.
+  \item On \texttt{https://app.coreiot.io}, create device \texttt{SmartParking\_PC\_Gateway} with \textbf{Is gateway} checked, copy its Access Token, import \texttt{CoreIOT\_Dashboard\_SmartParking.json}, and import \texttt{CoreIOT\_RuleChain\_SmartParking.json} (assign it as \textbf{Root Rule Chain}).
+\end{enumerate}
 
-\subsection{Build, Flash and Run}
-\begin{guidance}
-Commands to build/flash the firmware and start the Gateway, the order in which to power on devices, and how to check that the system works correctly.
-\end{guidance}
+\subsection{Build, Flash, and Run}
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Flash ESP32-S3 nodes (ensure the PC backend is stopped first so \texttt{COM8} is free):}
+\end{enumerate}
 
 \begin{codeblock}
-\begin{Verbatim}[fontsize=\fontsize{10pt}{12.5pt}\selectfont]
-# Example
-pio run -e yolo_uno -t upload
-python gateway/main.py --config gateway/config.yaml
+\begin{Verbatim}[fontsize=\fontsize{9.5pt}{11pt}\selectfont]
+# 1. Flash all 3 YoloUNO boards (COM7 slots, COM8 gate, COM16 display)
+cd "test có đụng webapp"
+.\nap_tat_ca.ps1
+
+# 2. Power gate_node external 5V rail, plug 3 USB cameras, launch PC Gateway:
+cd ..
+.\run_backend.bat
 \end{Verbatim}
 \end{codeblock}
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt, resume]
+  \item Verify startup logs show \texttt{[RFID USB] Connected: COM8}, \texttt{[SLOT AI] Monitor started}, and \texttt{[COREIOT] Connected to CoreIOT Gateway MQTT}.
+  \item Open \texttt{http://localhost:8010} (default credentials \texttt{admin} / \texttt{admin}), map the 3 USB cameras in \textit{Setup \& System}, paste the CoreIOT token under \textit{System}, and click \textit{Scan B1-B4 Now} $\rightarrow$ \textit{Calibrate Empty B1-B4} in \textit{Live Operations} while Zone B is empty.
+\end{enumerate}
 
 % ==============================================================================
 % REFERENCES
@@ -851,17 +1314,16 @@ python gateway/main.py --config gateway/config.yaml
 \newpage
 \unnumberedchapter{REFERENCES}
 
-\begin{guidance}
-At least \textbf{5 references}, formatted in IEEE style and numbered in order of appearance in the report. For online sources, give the URL and access date. Avoid using personal blogs or forums as primary sources.
-\end{guidance}
-
 {\fontsize{12pt}{15pt}\selectfont
-\begin{list}{}{\setlength{\leftmargin}{2.2em}\setlength{\labelwidth}{1.8em}\setlength{\labelsep}{0.4em}\setlength{\itemsep}{4pt}\setlength{\parsep}{0pt}}
-  \item[{[1]}] A. Author, B. Author, “Title of paper,” Journal Name, vol. x, no. y, pp. 1–10, 2024.
-  \item[{[2]}] Espressif Systems, “ESP-NOW,” ESP-IDF Programming Guide. [Online]. Available: \href{https://docs.espressif.com/}{https://docs.espressif.com/…} (accessed: dd/mm/yyyy).
-  \item[{[3]}] \placeholder{[…]}
-  \item[{[4]}] \placeholder{[…]}
-  \item[{[5]}] \placeholder{[…]}
+\begin{list}{}{\setlength{\leftmargin}{2.2em}\setlength{\labelwidth}{1.8em}\setlength{\labelsep}{0.4em}\setlength{\itemsep}{5pt}\setlength{\parsep}{0pt}}
+  \item[{[1]}] D. C. Shoup, ``Cruising for parking,'' \textit{Transport Policy}, vol. 13, no. 6, pp. 479–486, Nov. 2006.
+  \item[{[2]}] T. Lin, H. Rivano, and F. Le Mouël, ``A survey of smart parking solutions,'' \textit{IEEE Transactions on Intelligent Transportation Systems}, vol. 18, no. 12, pp. 3229–3253, Dec. 2017, doi: 10.1109/TITS.2017.2685143.
+  \item[{[3]}] P. R. L. de Almeida, L. S. Oliveira, A. S. Britto Jr., E. J. Silva Jr., and A. L. Koerich, ``PKLot – A robust dataset for parking lot classification,'' \textit{Expert Systems with Applications}, vol. 42, no. 11, pp. 4937–4949, Jul. 2015.
+  \item[{[4]}] Espressif Systems, ``ESP32-S3 Series Datasheet,'' \textit{Espressif Technical Documentation}. [Online]. Available: \href{https://www.espressif.com/documentation/esp32-s3_datasheet_en.pdf}{https://www.espressif.com/documentation/esp32-s3\_datasheet\_en.pdf} (accessed: 16/12/2026).
+  \item[{[5]}] Espressif Systems, ``ESP-NOW User Guide,'' \textit{ESP-IDF Programming Guide}. [Online]. Available: \href{https://docs.espressif.com/projects/esp-now/}{https://docs.espressif.com/projects/esp-now/} (accessed: 16/12/2026).
+  \item[{[6]}] ThingsBoard / CoreIOT, ``MQTT Gateway API Reference,'' \textit{ThingsBoard Documentation}. [Online]. Available: \href{https://thingsboard.io/docs/reference/gateway-mqtt-api/}{https://thingsboard.io/docs/reference/gateway-mqtt-api/} (accessed: 16/12/2026).
+  \item[{[7]}] ThingsBoard / CoreIOT, ``Rule Engine Overview,'' \textit{ThingsBoard User Guide}. [Online]. Available: \href{https://thingsboard.io/docs/user-guide/rule-engine/overview/}{https://thingsboard.io/docs/user-guide/rule-engine/overview/} (accessed: 16/12/2026).
+  \item[{[8]}] Ultralytics \& Microsoft ONNX Runtime, ``YOLOv5 Documentation and ONNX Runtime Python API,'' [Online]. Available: \href{https://github.com/ultralytics/yolov5}{https://github.com/ultralytics/yolov5} and \href{https://onnxruntime.ai/docs/get-started/with-python.html}{https://onnxruntime.ai/docs/get-started/with-python.html} (accessed: 16/12/2026).
 \end{list}
 }
 
@@ -871,9 +1333,26 @@ At least \textbf{5 references}, formatted in IEEE style and numbered in order of
 \newpage
 \unnumberedchapter{APPENDIX}
 
-\begin{guidance}
-Supplementary material (if any): detailed data tables, full configurations, additional screenshots, and a declaration of the extent of AI tool use during the project.
-\end{guidance}
-\contentplaceholder
+\subsection*{A.1. Declaration of AI Tool Use}
+In accordance with the course academic integrity guidelines, AI coding and writing assistants were utilized to help refactor the FastAPI/SQLite backend architecture, optimize ONNX OCR post-processing and calibrated Zone B baseline formulas, audit ESP32-S3 PlatformIO timing/I2C retry logic, and draft the LaTeX report structure. All physical hardware assembly, 3-node wiring, camera/sensor calibration, CoreIOT integration setup, live testing, and oral defense validation were performed and verified by the group members.
+
+\subsection*{A.2. CoreIOT Gateway RPC \& Telemetry Quick Reference}
+
+\begin{tblr}{
+  width=\textwidth,
+  colspec={|X[1.90,l,m]|X[3.15,l,m]|X[4.30,l,m]|},
+  hlines={0.4pt, TableBorder},
+  vlines={0.4pt, TableBorder},
+  cells={font=\fontsize{10pt}{12.5pt}\selectfont},
+  row{1}={bg=PrimaryTeal, fg=white, font=\fontsize{10.5pt}{13pt}\selectfont\bfseries, halign=c},
+  leftsep=5pt, rightsep=5pt, abovesep=3pt, belowsep=3pt
+}
+  Interface & Name / Method & Function \\
+  RPC (\texttt{v1/gateway/rpc}) & \texttt{open\_entry} / \texttt{open\_exit} & Remotely triggers \texttt{\{gate:in:open\}} / \texttt{\{gate:out:open\}} on \texttt{gate\_node} and logs audit entry \\
+  RPC (\texttt{v1/gateway/rpc}) & \texttt{adjust\_moto} & Adjusts motorbike counter (\texttt{delta: +1/-1}) and pushes \texttt{\{moto:occ,cap\}} to OLED \\
+  RPC (\texttt{v1/gateway/rpc}) & \texttt{set\_full\_alert} & Auto-triggered by RuleChain (\texttt{is\_full == 1}); synchronizes OLED \texttt{FULL} override \\
+  Alarm (RuleChain) & {\texttt{\small PARKING\_LOT\_FULL}\par\texttt{\small PARKING\_NEAR\_FULL}} & Raised when \texttt{is\_full == 1} or \texttt{occupancy\_pct >= 85}; auto-cleared below threshold \\
+  Alarm (RuleChain) & {\texttt{\small SOC\_SECURITY\_EXCEPTION}\par\texttt{\small ESPNOW\_PACKET\_LOSS\_HIGH}} & Raised on exit plate mismatch or \texttt{espnow\_loss\_pct > 20}; propagated to dashboard \\
+\end{tblr}
 
 \end{document}
