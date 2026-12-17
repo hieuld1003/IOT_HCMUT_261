@@ -125,7 +125,7 @@
 % Submission Information (Single consolidated public repository)
 \newcommand{\GitHubRepo}{\href{https://github.com/hieuld1003/IOT_HCMUT_261/tree/main/project}{\nolinkurl{https://github.com/hieuld1003/IOT_HCMUT_261/tree/main/project}}}
 \newcommand{\VideoDemo}{\href{https://drive.google.com/file/d/1Q0Y5d_i3GVmd0DEw5f-KGQrDpwFrsfr3/view?usp=drivesdk}{\nolinkurl{https://drive.google.com/file/d/1Q0Y5d_i3GVmd0DEw5f-KGQrDpwFrsfr3/view?usp=drivesdk}}}
-\newcommand{\CoreIOTDashboard}{Private tenant dashboard on \href{https://app.coreiot.io}{app.coreiot.io} (verified in Video Demo 01:31--01:58 \& Figs. 3.8--3.11, 4.2; template exported in \texttt{coreiot/})}
+\newcommand{\CoreIOTDashboard}{Private tenant dashboard on \href{https://app.coreiot.io}{app.coreiot.io} (verified in Video Demo 01:31--01:58 \& Figs. 3.8--3.12, 4.2; template exported in \texttt{coreiot/})}
 \newcommand{\SubmissionDate}{17/12/2026}
 
 % Self-assessed score summary (raw Tech = 9.0, capped at 8; Advanced N06 = 1)
@@ -399,7 +399,7 @@
   \SetCell[c=6]{bg=GroupRowBg, fg=DarkTeal, font=\fontsize{11pt}{13.5pt}\selectfont\bfseries, halign=l} Group 5 – CoreIOT Platform & & & & & \\
   T11 & Using templates to develop the application, design dashboards, and monitor and control remotely & 1.0 & Yes & Sec. 2.3.5, 3.6.1 & Video 01:31–01:58; Figs. 3.8, 3.9; \texttt{coreiot/\allowbreak{}CoreIOT\_\allowbreak{}Dashboard\_\allowbreak{}SmartParking.\allowbreak{}json} \\
   T12 & Using RuleChain to develop smart features & 1.0 & Yes & Sec. 3.6.2 & Video 01:31–01:45, 02:01–02:10; Fig. 3.10; Table 3.3; \texttt{coreiot/\allowbreak{}CoreIOT\_\allowbreak{}RuleChain\_\allowbreak{}SmartParking.\allowbreak{}json} \\
-  T13 & Sending alert notifications when data exceeds a threshold & 0.5 & Yes & Sec. 3.6.2 & Video 01:37–01:43, 02:22–02:37; Fig. 3.11; \texttt{coreiot/\allowbreak{}CoreIOT\_\allowbreak{}RuleChain\_\allowbreak{}SmartParking.\allowbreak{}json} \\
+  T13 & Sending alert notifications when data exceeds a threshold & 0.5 & Yes & Sec. 3.6.2 & Video 01:37–01:43, 02:22–02:37; Figs. 3.11, 3.12; \texttt{coreiot/\allowbreak{}CoreIOT\_\allowbreak{}RuleChain\_\allowbreak{}SmartParking.\allowbreak{}json} \\
   T14 & OTA firmware updates for devices & 2.0 & No & Sec. 3.6.3 & --- \\
   T15 & IoT Gateway on CoreIOT synchronized with the local IoT Gateway & 2.0 & Yes & Sec. 2.3.3, 3.6.1 & Video 01:31–01:58; Figs. 3.6, 3.8, 3.9; \texttt{backend/\allowbreak{}app/\allowbreak{}services/\allowbreak{}coreiot\_\allowbreak{}gateway.py} \\
 \end{longtblr}
@@ -422,7 +422,7 @@
   N03 & LVGL-based display & 1.0 & No & --- & --- \\
   N04 & AI running on the device GPU & 1.0 & No & --- & --- \\
   N05 & Custom-designed mobile app & 1.0 & No & --- & --- \\
-  N06 & Custom-designed dashboard able to detect and record events & 1.0 & Yes & Sec. 3.4, 3.7 & Video 00:10–00:15, 00:46–00:54, 02:22–02:58; Figs. 3.5, 3.12; \texttt{backend/\allowbreak{}app/\allowbreak{}modules/\allowbreak{}\{rfid,\allowbreak{}sessions\}/} \\
+  N06 & Custom-designed dashboard able to detect and record events & 1.0 & Yes & Sec. 3.4, 3.7 & Video 00:10–00:15, 00:46–00:54, 02:22–02:58; Figs. 3.5, 3.13; \texttt{backend/\allowbreak{}app/\allowbreak{}modules/\allowbreak{}\{rfid,\allowbreak{}sessions\}/} \\
   N07 & Self-deployed ThingsBoard on a local machine & 1.0 & No & --- & --- \\
 \end{longtblr}
 
@@ -1120,19 +1120,21 @@ Importing \texttt{CoreIOT\_\allowbreak{}RuleChain\_\allowbreak{}SmartParking.\al
   RF Link Health (4 nodes) & \texttt{TbJsFilterNode} (2x), \texttt{TbCreate/\allowbreak{}ClearAlarmNode} & \texttt{Number(msg.espnow\_\allowbreak{}loss\_\allowbreak{}pct) > 20} & Raises/clears \texttt{ESPNOW\_\allowbreak{}PACKET\_\allowbreak{}LOSS\_\allowbreak{}HIGH} (\textbf{MINOR}, \texttt{prop=true}) \\
 \end{tblr}
 
-All four \texttt{TbCreateAlarmNode} blocks enable alarm propagation (\texttt{propagate=true}) so alerts originated on \texttt{Camera\_\allowbreak{}Zone\_\allowbreak{}B} or \texttt{Sensor\_\allowbreak{}Zone\_\allowbreak{}A} surface immediately in both the gateway entity view and the Dashboard widget (Figure 3.11).
+All four \texttt{TbCreateAlarmNode} blocks enable alarm propagation (\texttt{propagate=true}) so alerts originated on \texttt{Camera\_\allowbreak{}Zone\_\allowbreak{}B} or \texttt{Sensor\_\allowbreak{}Zone\_\allowbreak{}A} surface immediately in both the gateway entity view and the Dashboard widget (Figure 3.11). Alarm creation and clearing are also delivered as web notifications to the CoreIOT Notification center (Figure 3.12).
 
 \smartfigure[0.94\textwidth]{assets/coreiot-rulechain.png}{Figure 3.10. CoreIOT 25-node \textit{SmartParking Rule Chain} assigned as Root Rule Chain (T12)}{}
 
 \smartfigure[0.88\textwidth]{assets/coreiot-alarms.png}{Figure 3.11. CoreIOT alarm history in the Dashboard widget: \texttt{PARKING\_LOT\_FULL} (Critical) and \texttt{SOC\_SECURITY\_EXCEPTION} (Major), both raised and later cleared (T13)}{}
 
+\smartfigure[0.98\textwidth]{assets/coreiot-notifications.png}{Figure 3.12. CoreIOT Notification center inbox showing alarm notifications raised and cleared for \texttt{PARKING\_LOT\_FULL}, \texttt{PARKING\_NEAR\_FULL}, and \texttt{SOC\_SECURITY\_EXCEPTION} (T13)}{}
+
 \subsubsection{OTA Firmware Update (T14)}
 This element is not implemented. Firmware binaries are built and flashed deterministically over USB via PlatformIO (\texttt{firmware/\allowbreak{}nap\_\allowbreak{}tat\_\allowbreak{}ca.ps1}) rather than CoreIOT OTA, preventing wireless flash interruptions on \texttt{gate\_\allowbreak{}node} while it maintains an active USB CDC serial bridge.
 
 \subsection{Advanced Features (N06)}
-The claimed bonus element is \texttt{N06} (a custom-designed dashboard able to detect and record events). Rather than merely plotting raw telemetry, our WebApp enforces automated security exception detection, multimodal snapshot capture, and persistent auditing. Every valid entry stores an annotated plate snapshot (\texttt{entry\_\allowbreak{}image\_\allowbreak{}url}), timestamp, and card UID in SQLite. At exit, \texttt{rfid/\allowbreak{}service.py} compares the exit OCR plate against the active entry session: any mismatch or unreadable exit plate holds the barrier closed, records \texttt{exit\_\allowbreak{}image\_\allowbreak{}url}, flags \texttt{gate\_\allowbreak{}decision="soc\_\allowbreak{}pending"}, and surfaces the case in \textit{Pending Review}, where operators inspect entry and exit captures side by side via \textit{Approve \& Open Gate} or \textit{Hold Vehicle} (Figure 3.12). Every RFID swipe, priority override, CoreIOT RPC (\texttt{coreiot\_\allowbreak{}rpc}), and SOC decision is recorded in \texttt{audit\_\allowbreak{}logs} under \textit{Analytics \& Logs}.
+The claimed bonus element is \texttt{N06} (a custom-designed dashboard able to detect and record events). Rather than merely plotting raw telemetry, our WebApp enforces automated security exception detection, multimodal snapshot capture, and persistent auditing. Every valid entry stores an annotated plate snapshot (\texttt{entry\_\allowbreak{}image\_\allowbreak{}url}), timestamp, and card UID in SQLite. At exit, \texttt{rfid/\allowbreak{}service.py} compares the exit OCR plate against the active entry session: any mismatch or unreadable exit plate holds the barrier closed, records \texttt{exit\_\allowbreak{}image\_\allowbreak{}url}, flags \texttt{gate\_\allowbreak{}decision="soc\_\allowbreak{}pending"}, and surfaces the case in \textit{Pending Review}, where operators inspect entry and exit captures side by side via \textit{Approve \& Open Gate} or \textit{Hold Vehicle} (Figure 3.13). Every RFID swipe, priority override, CoreIOT RPC (\texttt{coreiot\_\allowbreak{}rpc}), and SOC decision is recorded in \texttt{audit\_\allowbreak{}logs} under \textit{Analytics \& Logs}.
 
-\smartfigure[0.80\textwidth]{assets/webapp-soc-review.png}{Figure 3.12. WebApp \textit{Exception Review} modal (\texttt{Session \#63}) highlighting swapped-plate detection (\texttt{30K48206 -> 51A76328}) with Entry vs. Exit snapshots and operator action buttons (N06)}{}
+\smartfigure[0.80\textwidth]{assets/webapp-soc-review.png}{Figure 3.13. WebApp \textit{Exception Review} modal (\texttt{Session \#63}) highlighting swapped-plate detection (\texttt{30K48206 -> 51A76328}) with Entry vs. Exit snapshots and operator action buttons (N06)}{}
 
 % ==============================================================================
 % CHAPTER 4. SYSTEM MEASUREMENT AND TESTING
@@ -1205,7 +1207,7 @@ Tables 4.1 and 4.2 consolidate all empirical metrics recorded across Scenarios \
 \smartfigure[0.96\textwidth]{assets/AI-delay-zoneB.png}{Figure 4.2. Live CoreIOT time-series telemetry verifying Zone B \texttt{Slot AI} processing delay (mean $75.9\,\text{ms}$, mostly $70\text{–}86\,\text{ms}$ with a brief dip near $63\,\text{ms}$ and isolated peaks near $97\,\text{ms}$ in this 4-minute window) and $0\%$ windowed ESP-NOW loss}{}
 
 \subsection{Evaluation}
-All five quantitative objectives from Section 1.3 were satisfied on the live hardware benchtop. ESP-NOW packet loss remained between $0.00\%$ and $0.02\%$ across more than $33{,}450$ received packets, comfortably below the \texttt{O1} ceiling of $2.0\%$. Zone B \texttt{Slot AI} inference averaged $75.9\,\text{ms}$ in the Figure 4.2 steady-state CoreIOT window (typical idle $70\text{–}79\,\text{ms}$, with a brief dip near $63\,\text{ms}$, general active upper bound $110\,\text{ms}$, and an isolated load spike to $\approx 195\,\text{ms}$ during concurrent operations in Figure 3.9b), well within the $250\,\text{ms}$ budget of \texttt{O2}. For \texttt{O3}, exact ANPR plate accuracy reached $88.6\%$ ($62/70$) across all stored runs and $93.3\%$ ($14/15$) in the final calibrated batch on December 16, surpassing the $85\%$ target. OCR confidence spanned $33.4\%$–$74.0\%$ (mean $60.8\%$), covered plates and mismatched cards were rejected in every negative test, and the steady-state online check-in latency (\texttt{last\_\allowbreak{}check\_\allowbreak{}in\_\allowbreak{}ms}) measured $1{,}051.0\,\text{ms}$ against the $1{,}500\,\text{ms}$ limit.
+All five quantitative objectives from Section 1.3 were satisfied on the live hardware benchtop. ESP-NOW packet loss remained between $0.00\%$ and $0.02\%$ across more than $33{,}450$ received packets, comfortably below the \texttt{O1} ceiling of $2.0\%$. Zone B \texttt{Slot AI} inference averaged $75.9\,\text{ms}$ in the Figure 4.2 steady-state CoreIOT window (typical idle $70\text{–}79\,\text{ms}$, with a brief dip near $63\,\text{ms}$, and peaks up to about $112\,\text{ms}$ in Figure 3.9b), well within the $250\,\text{ms}$ budget of \texttt{O2}. For \texttt{O3}, exact ANPR plate accuracy reached $88.6\%$ ($62/70$) across all stored runs and $93.3\%$ ($14/15$) in the final calibrated batch on December 16, surpassing the $85\%$ target. OCR confidence spanned $33.4\%$–$74.0\%$ (mean $60.8\%$), covered plates and mismatched cards were rejected in every negative test, and the steady-state online check-in latency (\texttt{last\_\allowbreak{}check\_\allowbreak{}in\_\allowbreak{}ms}) measured $1{,}051.0\,\text{ms}$ against the $1{,}500\,\text{ms}$ limit.
 
 For \texttt{O4}, RuleChain alarms raised or cleared in $0.77\,\text{s}$ on average ($0.64$–$0.95\,\text{s}$ vs. $5.0\,\text{s}$ target). Remote RPC commands issued from the CoreIOT Dashboard operated the gate barriers and the motorbike counter. For \texttt{O5}, after stopping the PC Gateway, the OLED switched cleanly to standalone \texttt{A1–A4} operation in $7.59\,\text{s}$ ($7.54\text{–}7.65\,\text{s}$ vs. $8.0\,\text{s}$ limit). Because all nodes are fixed on a $0.5\text{–}1\,\text{m}$ benchtop model, multi-meter obstructed RF range tests were outside the physical testbed.
 
