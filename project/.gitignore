@@ -1,0 +1,17 @@
+# IoT Local Secrets & Runtime Artifacts
+.env
+backend/.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+*.pem
+*.key
+*.crt
+*.mp4
+backend/data/snapshots_store/
+backend/data/logs/
+firmware/.pio/

@@ -1,0 +1,636 @@
+{
+  "ruleChain": {
+    "additionalInfo": {
+      "description": "SmartParking Hybrid Guidance Rule Chain: saves telemetry/attributes, forwards Dashboard RPCs, raises CRITICAL/MAJOR/MINOR Alarms (Lot Full, Near Full >=85%, SOC Exception, ESP-NOW Loss >20%), and dispatches auto set_full_alert RPC."
+    },
+    "name": "SmartParking Rule Chain",
+    "type": "CORE",
+    "firstRuleNodeId": null,
+    "root": false,
+    "debugMode": false,
+    "configuration": null
+  },
+  "metadata": {
+    "firstNodeIndex": 0,
+    "nodes": [
+      {
+        "additionalInfo": {
+          "description": "Route telemetry, attributes, and RPC messages",
+          "layoutX": 260,
+          "layoutY": 520
+        },
+        "type": "org.thingsboard.rule.engine.filter.TbMsgTypeSwitchNode",
+        "name": "Message Type Switch",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "version": 0
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Persist gateway & device client attributes",
+          "layoutX": 600,
+          "layoutY": 50
+        },
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgAttributesNode",
+        "name": "Save Attributes",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 3,
+        "configuration": {
+          "processingSettings": {
+            "type": "ON_EVERY_MESSAGE"
+          },
+          "scope": "CLIENT_SCOPE",
+          "notifyDevice": false,
+          "sendAttributesUpdatedNotification": false,
+          "updateAttributesOnlyOnValueChange": true
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Persist telemetry timeseries for SmartParking Dashboard",
+          "layoutX": 600,
+          "layoutY": 140
+        },
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgTimeseriesNode",
+        "name": "Save Timeseries",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 1,
+        "configuration": {
+          "defaultTTL": 0,
+          "useServerTs": false,
+          "processingSettings": {
+            "type": "ON_EVERY_MESSAGE"
+          }
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 600,
+          "layoutY": 960
+        },
+        "type": "org.thingsboard.rule.engine.action.TbLogNode",
+        "name": "Log RPC from Device",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return '\\nIncoming message:\\n' + JSON.stringify(msg) + '\\nIncoming metadata:\\n' + JSON.stringify(metadata);",
+          "tbelScript": "return '\\nIncoming message:\\n' + JSON.stringify(msg) + '\\nIncoming metadata:\\n' + JSON.stringify(metadata);"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 600,
+          "layoutY": 1050
+        },
+        "type": "org.thingsboard.rule.engine.action.TbLogNode",
+        "name": "Log Other",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return '\\nIncoming message:\\n' + JSON.stringify(msg) + '\\nIncoming metadata:\\n' + JSON.stringify(metadata);",
+          "tbelScript": "return '\\nIncoming message:\\n' + JSON.stringify(msg) + '\\nIncoming metadata:\\n' + JSON.stringify(metadata);"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Forward Dashboard server-side RPC buttons (open_entry, open_exit, adjust_moto) to gateway",
+          "layoutX": 600,
+          "layoutY": 1140
+        },
+        "type": "org.thingsboard.rule.engine.rpc.TbSendRPCRequestNode",
+        "name": "Dashboard RPC Call Request",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "timeoutInSeconds": 60
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Filter SmartParking_Gateway telemetry carrying is_full",
+          "layoutX": 600,
+          "layoutY": 290
+        },
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Has is_full?",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return msg.is_full !== undefined && msg.is_full !== null;",
+          "tbelScript": "return msg.?is_full != null;"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "True when all car slots are occupied",
+          "layoutX": 910,
+          "layoutY": 290
+        },
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Is Lot Full (is_full == 1)?",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return msg.is_full === 1 || msg.is_full === true || Number(msg.is_full) === 1;",
+          "tbelScript": "var s = \"\" + msg.?is_full;\nreturn s == \"1\" || s == \"true\";"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Trigger CRITICAL alarm when car lot is 100% full",
+          "layoutX": 1230,
+          "layoutY": 240
+        },
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Create Alarm: PARKING_LOT_FULL",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "alarmType": "PARKING_LOT_FULL",
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (msg.lot_name != null) { details.lot_name = msg.lot_name; }\nif (msg.free_car_slots != null) { details.free_car_slots = msg.free_car_slots; }\nif (msg.occupied_car_slots != null) { details.occupied_car_slots = msg.occupied_car_slots; }\nif (msg.total_car_slots != null) { details.total_car_slots = msg.total_car_slots; }\nif (msg.occupancy_pct != null) { details.occupancy_pct = msg.occupancy_pct; }\nif (msg.moto_free != null) { details.moto_free = msg.moto_free; }\nif (msg.recommended_slot != null) { details.recommended_slot = msg.recommended_slot; }\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.?prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    metadata.remove('prevAlarmDetails');\n}\nif (msg.?lot_name != null) { details.lot_name = msg.lot_name; }\nif (msg.?free_car_slots != null) { details.free_car_slots = msg.free_car_slots; }\nif (msg.?occupied_car_slots != null) { details.occupied_car_slots = msg.occupied_car_slots; }\nif (msg.?total_car_slots != null) { details.total_car_slots = msg.total_car_slots; }\nif (msg.?occupancy_pct != null) { details.occupancy_pct = msg.occupancy_pct; }\nif (msg.?moto_free != null) { details.moto_free = msg.moto_free; }\nif (msg.?recommended_slot != null) { details.recommended_slot = msg.recommended_slot; }\nreturn details;",
+          "severity": "CRITICAL",
+          "propagate": true,
+          "propagateToOwner": true,
+          "propagateToTenant": true,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "dynamicSeverity": false,
+          "relationTypes": []
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Clear PARKING_LOT_FULL alarm once slots free up",
+          "layoutX": 1230,
+          "layoutY": 345
+        },
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear Alarm: PARKING_LOT_FULL",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    delete metadata.prevAlarmDetails;\n}\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    metadata.remove('prevAlarmDetails');\n}\nreturn details;",
+          "alarmType": "PARKING_LOT_FULL"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Transform Created alarm into set_full_alert mode=FULL RPC command",
+          "layoutX": 1550,
+          "layoutY": 240
+        },
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Build RPC: set_full_alert (FULL)",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "var rpcMsg = {\n    method: \"set_full_alert\",\n    params: {\n        mode: \"FULL\"\n    }\n};\nmetadata.oneway = \"true\";\nreturn {msg: rpcMsg, metadata: metadata, msgType: msgType};",
+          "tbelScript": "var rpcMsg = {\n    method: \"set_full_alert\",\n    params: {\n        mode: \"FULL\"\n    }\n};\nmetadata.oneway = \"true\";\nreturn {msg: rpcMsg, metadata: metadata, msgType: msgType};"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Transform Cleared alarm into set_full_alert mode=NORMAL RPC notification",
+          "layoutX": 1550,
+          "layoutY": 345
+        },
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Build RPC: set_full_alert (NORMAL)",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "var rpcMsg = {\n    method: \"set_full_alert\",\n    params: {\n        mode: \"NORMAL\"\n    }\n};\nmetadata.oneway = \"true\";\nreturn {msg: rpcMsg, metadata: metadata, msgType: msgType};",
+          "tbelScript": "var rpcMsg = {\n    method: \"set_full_alert\",\n    params: {\n        mode: \"NORMAL\"\n    }\n};\nmetadata.oneway = \"true\";\nreturn {msg: rpcMsg, metadata: metadata, msgType: msgType};"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "T12 automation: deliver set_full_alert RPC down to SmartParking_Gateway",
+          "layoutX": 1870,
+          "layoutY": 290
+        },
+        "type": "org.thingsboard.rule.engine.rpc.TbSendRPCRequestNode",
+        "name": "Send Auto Gate RPC",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "timeoutInSeconds": 15
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Filter SmartParking_Gateway telemetry carrying occupancy_pct",
+          "layoutX": 600,
+          "layoutY": 480
+        },
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Has occupancy_pct?",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return msg.occupancy_pct !== undefined && msg.occupancy_pct !== null;",
+          "tbelScript": "return msg.?occupancy_pct != null;"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "High capacity threshold warning (>= 85%)",
+          "layoutX": 910,
+          "layoutY": 480
+        },
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Occupancy >= 85%?",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return msg.occupancy_pct !== null && Number(msg.occupancy_pct) >= 85;",
+          "tbelScript": "return msg.?occupancy_pct != null && msg.occupancy_pct >= 85;"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Trigger MAJOR alarm when occupancy reaches >= 85%",
+          "layoutX": 1230,
+          "layoutY": 435
+        },
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Create Alarm: PARKING_NEAR_FULL",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "alarmType": "PARKING_NEAR_FULL",
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (msg.lot_name != null) { details.lot_name = msg.lot_name; }\nif (msg.free_car_slots != null) { details.free_car_slots = msg.free_car_slots; }\nif (msg.occupied_car_slots != null) { details.occupied_car_slots = msg.occupied_car_slots; }\nif (msg.total_car_slots != null) { details.total_car_slots = msg.total_car_slots; }\nif (msg.occupancy_pct != null) { details.occupancy_pct = msg.occupancy_pct; }\nif (msg.moto_free != null) { details.moto_free = msg.moto_free; }\nif (msg.recommended_slot != null) { details.recommended_slot = msg.recommended_slot; }\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.?prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    metadata.remove('prevAlarmDetails');\n}\nif (msg.?lot_name != null) { details.lot_name = msg.lot_name; }\nif (msg.?free_car_slots != null) { details.free_car_slots = msg.free_car_slots; }\nif (msg.?occupied_car_slots != null) { details.occupied_car_slots = msg.occupied_car_slots; }\nif (msg.?total_car_slots != null) { details.total_car_slots = msg.total_car_slots; }\nif (msg.?occupancy_pct != null) { details.occupancy_pct = msg.occupancy_pct; }\nif (msg.?moto_free != null) { details.moto_free = msg.moto_free; }\nif (msg.?recommended_slot != null) { details.recommended_slot = msg.recommended_slot; }\nreturn details;",
+          "severity": "MAJOR",
+          "propagate": true,
+          "propagateToOwner": true,
+          "propagateToTenant": true,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "dynamicSeverity": false,
+          "relationTypes": []
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Clear high occupancy warning below 85%",
+          "layoutX": 1230,
+          "layoutY": 525
+        },
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear Alarm: PARKING_NEAR_FULL",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    delete metadata.prevAlarmDetails;\n}\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    metadata.remove('prevAlarmDetails');\n}\nreturn details;",
+          "alarmType": "PARKING_NEAR_FULL"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Filter Camera_Zone_B telemetry carrying soc_alert",
+          "layoutX": 600,
+          "layoutY": 645
+        },
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Has soc_alert?",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return msg.soc_alert !== undefined && msg.soc_alert !== null;",
+          "tbelScript": "return msg.?soc_alert != null;"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "True on Re-ID / license plate mismatch or pending SOC review",
+          "layoutX": 910,
+          "layoutY": 645
+        },
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Is SOC Alert Active?",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return msg.soc_alert === 1 || msg.soc_alert === true || Number(msg.soc_alert) === 1;",
+          "tbelScript": "var s = \"\" + msg.?soc_alert;\nreturn s == \"1\" || s == \"true\";"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Trigger MAJOR security alarm on plate/vehicle mismatch",
+          "layoutX": 1230,
+          "layoutY": 605
+        },
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Create Alarm: SOC_SECURITY_EXCEPTION",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "alarmType": "SOC_SECURITY_EXCEPTION",
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (msg.soc_alert_message != null) { details.reason = msg.soc_alert_message; }\nif (msg.zone_b_free != null) { details.zone_b_free = msg.zone_b_free; }\nif (msg.ai_slot_latency_ms != null) { details.ai_slot_latency_ms = msg.ai_slot_latency_ms; }\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.?prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    metadata.remove('prevAlarmDetails');\n}\nif (msg.?soc_alert_message != null) { details.reason = msg.soc_alert_message; }\nif (msg.?zone_b_free != null) { details.zone_b_free = msg.zone_b_free; }\nif (msg.?ai_slot_latency_ms != null) { details.ai_slot_latency_ms = msg.ai_slot_latency_ms; }\nreturn details;",
+          "severity": "MAJOR",
+          "propagate": true,
+          "propagateToOwner": true,
+          "propagateToTenant": true,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "dynamicSeverity": false,
+          "relationTypes": []
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Clear security exception once operator resolves SOC queue",
+          "layoutX": 1230,
+          "layoutY": 695
+        },
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear Alarm: SOC_SECURITY_EXCEPTION",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    delete metadata.prevAlarmDetails;\n}\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    metadata.remove('prevAlarmDetails');\n}\nreturn details;",
+          "alarmType": "SOC_SECURITY_EXCEPTION"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Filter Sensor_Zone_A telemetry carrying espnow_loss_pct",
+          "layoutX": 600,
+          "layoutY": 815
+        },
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Has espnow_loss_pct?",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return msg.espnow_loss_pct !== undefined && msg.espnow_loss_pct !== null;",
+          "tbelScript": "return msg.?espnow_loss_pct != null;"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Detect degraded ESP-NOW wireless link from Zone A node",
+          "layoutX": 910,
+          "layoutY": 815
+        },
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "ESP-NOW Loss > 20%?",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return msg.espnow_loss_pct !== null && Number(msg.espnow_loss_pct) > 20;",
+          "tbelScript": "return msg.?espnow_loss_pct != null && msg.espnow_loss_pct > 20;"
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Warn when ESP-NOW packet loss exceeds 20%",
+          "layoutX": 1230,
+          "layoutY": 775
+        },
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Create Alarm: ESPNOW_PACKET_LOSS_HIGH",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "alarmType": "ESPNOW_PACKET_LOSS_HIGH",
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (msg.espnow_loss_pct != null) { details.espnow_loss_pct = msg.espnow_loss_pct; }\nif (msg.espnow_rx != null) { details.espnow_rx = msg.espnow_rx; }\nif (msg.espnow_lost != null) { details.espnow_lost = msg.espnow_lost; }\nif (msg.zone_a_free != null) { details.zone_a_free = msg.zone_a_free; }\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.?prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    metadata.remove('prevAlarmDetails');\n}\nif (msg.?espnow_loss_pct != null) { details.espnow_loss_pct = msg.espnow_loss_pct; }\nif (msg.?espnow_rx != null) { details.espnow_rx = msg.espnow_rx; }\nif (msg.?espnow_lost != null) { details.espnow_lost = msg.espnow_lost; }\nif (msg.?zone_a_free != null) { details.zone_a_free = msg.zone_a_free; }\nreturn details;",
+          "severity": "MINOR",
+          "propagate": true,
+          "propagateToOwner": true,
+          "propagateToTenant": true,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "dynamicSeverity": false,
+          "relationTypes": []
+        }
+      },
+      {
+        "additionalInfo": {
+          "description": "Clear ESP-NOW packet loss warning once <= 20%",
+          "layoutX": 1230,
+          "layoutY": 865
+        },
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear Alarm: ESPNOW_PACKET_LOSS_HIGH",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    delete metadata.prevAlarmDetails;\n}\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    metadata.remove('prevAlarmDetails');\n}\nreturn details;",
+          "alarmType": "ESPNOW_PACKET_LOSS_HIGH"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "fromIndex": 0,
+        "toIndex": 1,
+        "type": "Post attributes"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 2,
+        "type": "Post telemetry"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 3,
+        "type": "RPC Request from Device"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 4,
+        "type": "Other"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 5,
+        "type": "RPC Request to Device"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 6,
+        "type": "Post telemetry"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 13,
+        "type": "Post telemetry"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 17,
+        "type": "Post telemetry"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 21,
+        "type": "Post telemetry"
+      },
+      {
+        "fromIndex": 6,
+        "toIndex": 7,
+        "type": "True"
+      },
+      {
+        "fromIndex": 7,
+        "toIndex": 8,
+        "type": "True"
+      },
+      {
+        "fromIndex": 7,
+        "toIndex": 9,
+        "type": "False"
+      },
+      {
+        "fromIndex": 8,
+        "toIndex": 10,
+        "type": "Created"
+      },
+      {
+        "fromIndex": 9,
+        "toIndex": 11,
+        "type": "Cleared"
+      },
+      {
+        "fromIndex": 10,
+        "toIndex": 12,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 11,
+        "toIndex": 12,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 13,
+        "toIndex": 14,
+        "type": "True"
+      },
+      {
+        "fromIndex": 14,
+        "toIndex": 15,
+        "type": "True"
+      },
+      {
+        "fromIndex": 14,
+        "toIndex": 16,
+        "type": "False"
+      },
+      {
+        "fromIndex": 17,
+        "toIndex": 18,
+        "type": "True"
+      },
+      {
+        "fromIndex": 18,
+        "toIndex": 19,
+        "type": "True"
+      },
+      {
+        "fromIndex": 18,
+        "toIndex": 20,
+        "type": "False"
+      },
+      {
+        "fromIndex": 21,
+        "toIndex": 22,
+        "type": "True"
+      },
+      {
+        "fromIndex": 22,
+        "toIndex": 23,
+        "type": "True"
+      },
+      {
+        "fromIndex": 22,
+        "toIndex": 24,
+        "type": "False"
+      }
+    ],
+    "ruleChainConnections": null
+  }
+}

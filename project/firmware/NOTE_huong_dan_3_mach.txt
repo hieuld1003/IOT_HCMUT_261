@@ -1,0 +1,128 @@
+====================================================================
+NOTE HUONG DAN 3 MACH ESP-NOW + PC GATEWAY WEBAPP
+Thu muc: project/firmware
+====================================================================
+
+Project nay gom 3 PlatformIO environment cho 3 mach YoloUNO (ESP32-S3),
+giao tiep voi nhau bang ESP-NOW Broadcast (Channel 1, khong can nho MAC):
+
+--------------------------------------------------------------------
+1. MACH 1 - CAM BIEN CHO TRONG (env: slots_node | COM7)
+--------------------------------------------------------------------
+- Nhiem vu: Do 4 o dau xe A1..A4 bang 4 cam bien sieu am HC-SR04 ngoai,
+  gui trang thai qua ESP-NOW moi khi co thay doi + heartbeat moi 750ms.
+- Vi tri cam day:
+  * A1: D10-D9 (TRIG=D9/GPIO18, ECHO=D10/GPIO21)
+  * A2: D8-D7  (TRIG=D7/GPIO10, ECHO=D8/GPIO17)
+  * A3: D6-D5  (TRIG=D5/GPIO8,  ECHO=D6/GPIO9)
+  * A4: D4-D3  (TRIG=D3/GPIO6,  ECHO=D4/GPIO7)
+  * Nguon: 3.3V & GND. Code tu do day thuong (GPIO) hoac dao day (SWAP).
+- Nguong nhan xe: <= 6.5 cm tinh la co xe [CAR], nha ve [FREE] khi > 6.7 cm
+  (hysteresis 0.2 cm, chong nhieu DEBOUNCE_CYCLES = 2).
+- Lenh Serial Monitor (115200):
+  t : doi nguong thu (5.0 / 6.5 / 8.0 / 10.0 / 15.0 / 25.0 cm)
+  p : ep gui goi ESP-NOW ngay lap tuc
+  s : xem thong ke min / avg / max
+  c : xoa thong ke
+  d : quet/do lai chan 4 cam bien (hoac nhan nut BOOT tren mach)
+  r : bat/tat log lien tuc
+  h : xem huong dan
+
+--------------------------------------------------------------------
+2. MACH 2 - CONG RA VAO (env: gate_node | COM8) [default_envs]
+--------------------------------------------------------------------
+- Vi tri cam day:
+  * RFID 13.56MHz     : cong I2C1 (SDA=GPIO11, SCL=GPIO12, addr 0x2C)
+  * Relay 4-Channel  : cong I2C4 (SDA=GPIO11, SCL=GPIO12, addr 0x11)
+      - Relay CH1    : bao hieu CONG VAO
+      - Relay CH2    : bao hieu CONG RA
+  * Buzzer MH-FMD    : I/O=D12 (GPIO47), GND=G, VCC=3.3V (active-low, 2400Hz)
+  * CONG VAO (XANH)  : Servo XANH o D13 (GPIO48) + sieu am OhStem V3 o D4-D3 (GPIO6/7)
+  * CONG RA (TIM)    : Servo TIM o D2 (GPIO5) + sieu am ngoai HC-SR04 o D10-D9 (GPIO18/21)
+  * Luu y Servo      : Goc dong = 90 deg, mo nhac len 70 deg -> 20 deg.
+                       Nen cap nguon 5V ngoai cho servo (chung GND voi YoloUNO)
+                       de tranh brownout reset khi servo keo dong cao.
+- Luong hoat dong (nho the theo tung o A1..A4 + nut uu tien nhan vien):
+  1) The DA GAN vao mot o trong A1..A4 -> LUOT RA:
+     - Keu OK, bat Relay CH2, mo Servo TIM (D2) 70 deg.
+     - Cho xe di qua cam bien ra (HC-SR04 D10-D9 <= 5.0 cm roi > 5.2 cm) moi
+       dong cong, tat Relay CH2 va XOA dung the o do khoi bo nho.
+     - Neu qua 15 giay khong thay xe qua cong ra: dong cong nhung VAN GIU
+       the o o do de quet lai.
+  2) The CHUA CO trong 4 o -> Kiem tra y dinh RA hay VAO:
+     - Neu co xe/tay dung truoc cam bien sieu am cong ra (HC-SR04 D10-D9
+       <= 5.0 cm) ma quet the la -> Keu coi loi, bao "SAI THE RFID!".
+     - Nguoc lai (cong RA trong > 5.2 cm) -> Tim o A1..A4 thoa CA 2 dieu kien:
+       chua co the AND cam bien o do dang trong ([FREE]).
+       * Neu khong con o thoa man (vd 4/4 o da co the hoac da co xe VIP/RFID):
+         Keu coi loi, KHONG mo cong, bao "TU CHOI: BAI DAY".
+       * Neu con o trong (vd A1): tam gan the vao o do va mo Servo XANH (D13).
+         Khi xe chạy vao o thuc te (ke ca chay lon sang A2/A3 trong vong 25s),
+         he thong TU DONG cap nhat lai the do sang dung o xe vua vao!
+         (Luu y: nhac xe ra khoi o de di ve cong ra se KHONG bi xoa the;
+         chi xoa sau khi quet the & qua cong ra thanh cong, hoac timeout 15s
+         o cong vao.)
+  3) Xe UU TIEN mo bang nut BOOT cua nhan vien (khong dung the):
+     - Khong luu bat ky the nao vao A1..A4, nhung cam bien o trong van ghi
+       nhan o xe do dau de khong chi dan xe sau vao nham o do.
+     - Khi xe uu tien muon ra, nhan giu nut BOOT de mo cong ra.
+- Lenh Serial Monitor (115200):
+  1 : test rieng Servo XANH cong vao (D13, 70 deg)
+  2 : test rieng Servo TIM  cong ra  (D2,  70 deg)
+  v : mo cong VAO uu tien (khong luu the)
+  o : mo cong RA uu tien (khong xoa the)
+  x : xoa toan bo 4 o the A1..A4 va dong ca 2 cong ve IDLE
+  s : xem trang thai cong, the tung o A1..A4, du lieu ESP-NOW
+  d : do lai 2 cam bien sieu am cong vao/ra
+  r : bat/tat stream khoang cach sieu am
+  b : test keu buzzer
+  h : xem huong dan
+
+--------------------------------------------------------------------
+3. MACH 3 - MAN HINH CHI DAN (env: display_node | COM16)
+--------------------------------------------------------------------
+- Cong COM trong platformio.ini: COM16 (neu cam cong khac va doi so COM,
+  sua upload_port/monitor_port trong platformio.ini).
+- Vi tri cam day OLED 1.3" SH1106 (128x64, chan VCC | GND | SCK | SDA):
+  * Cam qua cong Grove I2C1 tren YoloUNO (SDA=GPIO11, SCL=GPIO12):
+    - Den (GND)   -> GND
+    - Do (3.3V)   -> VCC
+    - Trang (SDA) -> SDA (GPIO11)
+    - Vang (SCL)  -> SCK (GPIO12)
+  * Mac dinh OLED_DRIVER_SH1106=1 (neu lon nguoc man hinh them -D OLED_ROTATION=U8G2_R2).
+- Nut BOOT (GPIO0) tren display_node (nut uu tien cua nhan vien):
+  * Nhan tha nhanh (< 0.7s): gui ESP-NOW mo CONG VAO uu tien (khong phat/luu the).
+  * Nhan giu (>= 0.7s)    : gui ESP-NOW mo CONG RA uu tien (de xe ko the di ra).
+- Hien thi:
+  * Vung vang tren (y=0..15): "BAI XE [X/4]" hoac "MO UU TIEN" + [S+ G+]
+  * Vung xanh giua (y=16..46): O duoc chi dan (A1..A4), o dang gan the "The:[1_3_]",
+    trang thai uu tien ("UU TIEN: VAO/RA"), hoac canh bao "TU CHOI: BAI DAY" /
+    "SAI THE RFID!".
+  * Hang duoi (y=48..63): Trang thai 4 o A1 A2 A3 A4 (>Ax la o dang chi dan).
+- Lenh Serial Monitor (115200):
+  v : mo cong VAO uu tien qua ESP-NOW (giong nhan tha BOOT)
+  o : mo cong RA uu tien qua ESP-NOW (giong nhan giu BOOT)
+  x : xoa ca 4 o the tren gate_node qua ESP-NOW
+  s : in log chi dan hien tai ra Serial
+  d : khoi tao lai I2C OLED
+  h : xem huong dan
+
+--------------------------------------------------------------------
+4. LENH NAP CODE & MO SERIAL MONITOR (PowerShell)
+--------------------------------------------------------------------
+Tai thu muc:
+cd "project\firmware"
+
+(Luu y: Tat FastAPI backend truoc khi nap COM8 de tranh chiem cong Serial.)
+
+# Build & nap song song ca 3 mach cung luc (dung script):
+.\nap_tat_ca.ps1
+
+# Hoac build tat ca 3 mach:
+C:\.platformio\penv\Scripts\pio.exe run -e slots_node -e gate_node -e display_node
+
+# Nap + Monitor tung mach:
+C:\.platformio\penv\Scripts\pio.exe run -e slots_node   -t upload ; C:\.platformio\penv\Scripts\pio.exe device monitor -e slots_node
+C:\.platformio\penv\Scripts\pio.exe run -e gate_node    -t upload ; C:\.platformio\penv\Scripts\pio.exe device monitor -e gate_node
+C:\.platformio\penv\Scripts\pio.exe run -e display_node -t upload ; C:\.platformio\penv\Scripts\pio.exe device monitor -e display_node
+====================================================================

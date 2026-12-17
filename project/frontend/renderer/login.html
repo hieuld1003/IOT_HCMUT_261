@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In · Smart Parking</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230284c7'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='18' fill='white'%3EP%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('scp_theme_v1');
+          document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/components.css" />
+    <link rel="stylesheet" href="styles/modal-auth.css" />
+    <link rel="stylesheet" href="styles/responsive.css" />
+  </head>
+  <body>
+    <div class="auth-page">
+      <div class="auth-brand">
+        <div class="brand-mark">P</div>
+        <div>
+          <h1>Smart Parking</h1>
+          <p>Gate · ANPR · Cloud SOC</p>
+        </div>
+      </div>
+
+      <form class="login-card" id="loginForm">
+        <h3>Sign In</h3>
+        <p class="muted">Default: <strong>admin / admin</strong></p>
+        <label>Username
+          <input id="loginUsername" autocomplete="username" placeholder="admin" required />
+        </label>
+        <label>Password
+          <div class="pw-field">
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required />
+            <button type="button" class="pw-toggle-btn" id="toggleLoginPassword" aria-label="Show password">Show</button>
+          </div>
+        </label>
+        <p class="login-error" id="loginError"></p>
+        <p class="login-ok" id="loginOk"></p>
+        <button type="submit">Sign In</button>
+        <button type="button" class="link-btn" id="showReset">Forgot password?</button>
+      </form>
+    </div>
+
+    <div class="modal is-hidden" id="resetModal">
+      <div class="modal-card">
+        <div class="panel-head inline">
+          <h3>Reset Password</h3>
+          <button class="ghost compact-btn" id="resetClose" type="button">Close</button>
+        </div>
+        <form class="stack-form panel-content" id="resetForm">
+          <p class="muted">Local LAN admin reset.</p>
+          <label>Username
+            <input id="resetUsername" autocomplete="username" placeholder="admin" required />
+          </label>
+          <label>New Password
+            <div class="pw-field">
+              <input id="resetNewPassword" type="password" autocomplete="new-password" placeholder="Enter new password" required />
+              <button type="button" class="pw-toggle-btn" id="toggleResetPassword" aria-label="Show password">Show</button>
+            </div>
+          </label>
+          <p class="login-error" id="resetError"></p>
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="resetCancel">Cancel</button>
+            <button type="submit">Reset Password</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script type="module" src="js/login.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1861 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Parking</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230284c7'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='18' fill='white'%3EP%3C/text%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('scp_theme_v1');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch (e) { }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  <link rel="stylesheet" href="styles/modal-auth.css" />
+  <link rel="stylesheet" href="styles/responsive.css" />
+</head>
+
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark">P</div>
+          <div class="brand-text">
+            <h1>Smart Parking</h1>
+            <p>ANPR · RFID · Re-ID</p>
+          </div>
+        </div>
+        <button class="sidebar-icon-btn" id="sidebarToggleBtn" type="button" aria-controls="sidebar"
+          aria-label="Hide menu" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="side-nav" id="sideNav" aria-label="Main navigation">
+        <div class="nav-group-label">Operations</div>
+        <button class="nav-item is-active" data-view="live" type="button">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M9 17V7h4a3 3 0 0 1 0 6H9" />
+          </svg>
+          <span>Live Operations</span>
+          <span class="nav-badge is-hidden" id="socPendingBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="sessions" type="button">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span>Sessions &amp; Vehicles</span>
+        </button>
+        <button class="nav-item" data-view="passes" type="button">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+            <path d="M2.5 9.5h19M6 14.5h4" />
+          </svg>
+          <span>Passes &amp; Cards</span>
+        </button>
+
+        <div class="nav-group-label">Reports &amp; Admin</div>
+        <button class="nav-item" data-view="analytics" type="button">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 20V4M4 20h16" />
+            <rect x="7" y="11" width="3" height="6" />
+            <rect x="12" y="7" width="3" height="10" />
+            <rect x="17" y="13" width="3" height="4" />
+          </svg>
+          <span>Analytics &amp; Logs</span>
+        </button>
+        <button class="nav-item" data-view="setup" type="button">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 13.5a7.8 7.8 0 0 0 0-3l1.7-1.3-1.8-3.1-2 .8a7.6 7.6 0 0 0-2.6-1.5L12 2H8.8l-.3 2.4a7.6 7.6 0 0 0-2.6 1.5l-2-.8-1.8 3.1L3.8 9a7.8 7.8 0 0 0 0 3l-1.7 1.3 1.8 3.1 2-.8a7.6 7.6 0 0 0 2.6 1.5l.3 2.4H12l.3-2.4a7.6 7.6 0 0 0 2.6-1.5l2 .8 1.8-3.1z" />
+          </svg>
+          <span>Setup &amp; System</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <span class="badge" id="userBadge">Guest</span>
+        <button class="sidebar-logout-btn" id="sidebarLogoutBtn" type="button" title="Sign out">Sign Out</button>
+      </div>
+    </aside>
+
+    <button class="sidebar-overlay" id="sidebarOverlay" type="button" aria-label="Close menu"></button>
+
+    <main class="content">
+      <header class="global-head">
+        <div class="global-head-start">
+          <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <div class="global-head-text">
+            <h2 id="pageTitle">Live Operations</h2>
+            <p id="pageDesc">Active lot monitoring, gate feeds, and exception resolution.</p>
+          </div>
+        </div>
+        <div class="head-actions">
+          <div class="notice sr-only" id="globalNotice" role="status" aria-live="polite">Ready</div>
+          <button class="ghost compact-btn" id="openSimulatorBtn" type="button" style="display:none;"
+            title="Open Gate Simulator Drawer">
+            Simulator
+          </button>
+          <div class="conn-pill is-online" id="connStatusPill" title="Backend connection status">
+            <span class="conn-dot"></span>
+            <span id="connStatusText">Online</span>
+          </div>
+          <div class="notif-anchor">
+            <button class="bell-btn" id="notifBellBtn" type="button" aria-label="Notifications" aria-expanded="false"
+              aria-controls="notifPopover" title="Notifications">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="bell-badge is-hidden" id="notifUnreadBadge">0</span>
+            </button>
+            <div class="notif-popover is-hidden" id="notifPopover" role="dialog" aria-label="Recent notifications">
+              <div class="notif-popover-head">
+                <span>Notifications</span>
+                <div class="notif-popover-actions">
+                  <button type="button" class="btn-link" id="notifMarkAllBtn">Mark all read</button>
+                  <button type="button" class="btn-link" id="notifViewAllBtn">History</button>
+                </div>
+              </div>
+              <div class="notif-popover-list" id="notifPopoverList"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===================== MODULE 1: LIVE OPERATIONS ===================== -->
+      <section class="view is-active" data-view-panel="live">
+        <section class="kpi-grid">
+          <article class="kpi-card accent-cyan" id="kpiOccupiedCard">
+            <span class="kpi-label">Parked / Capacity</span>
+            <strong class="kpi-value" id="mParkedCap">0 / 0</strong>
+            <div class="kpi-bar"><span id="mOccupancyBar" style="width:0%"></span></div>
+            <span class="kpi-sub" id="mOccupancyText">0% occupied</span>
+          </article>
+          <article class="kpi-card accent-green" id="kpiRevenueCard">
+            <span class="kpi-label">Today Revenue</span>
+            <strong class="kpi-value" id="mRevenue">0</strong>
+            <span class="kpi-sub" id="mRevenueSub">0 check-ins · 0 check-outs</span>
+          </article>
+          <article class="kpi-card accent-warn" id="kpiPendingCard">
+            <span class="kpi-label">Pending Review</span>
+            <strong class="kpi-value" id="mPendingReview">0</strong>
+            <span class="kpi-sub" id="mPendingSub">No exceptions waiting</span>
+          </article>
+          <article class="kpi-card is-clickable" id="kpiHardwareCard" role="button" tabindex="0"
+            title="Open Camera &amp; Hardware diagnostics">
+            <span class="kpi-label">Hardware Status</span>
+            <strong class="kpi-value" id="mHardwareVal">0 / 0 Cams</strong>
+            <span class="kpi-sub" id="mHardwareSub">USB RFID: Checking...</span>
+          </article>
+        </section>
+
+        <div class="live-lot-bar">
+          <div class="live-lot-select-wrap">
+            <label for="liveLotSelect">Active Lot</label>
+            <select id="liveLotSelect" class="compact-select" aria-label="Active parking lot"></select>
+            <label class="inline-checkbox">
+              <input id="lotDetailAiToggle" type="checkbox" disabled />
+              AI ANPR
+            </label>
+            <label class="inline-checkbox">
+              <input id="lotDetailAutoGateToggle" type="checkbox" disabled />
+              Auto Gate
+            </label>
+          </div>
+          <div class="compact-actions">
+            <button class="btn-amber compact-btn" id="lotRemoteOpenInBtn" type="button" disabled>Open Entry</button>
+            <button class="btn-amber compact-btn" id="lotRemoteOpenOutBtn" type="button" disabled>Open Exit</button>
+            <span class="gate-decision-banner" id="lotExitDecisionChip" style="margin-top:0; padding:6px 10px;">Waiting
+              for gate event</span>
+          </div>
+        </div>
+
+        <div class="live-workspace">
+          <!-- Left 65%: Gate Station (Live Feeds + Gate Activity + Snapshots + Lot Occupancy) -->
+          <div class="live-primary-col">
+            <article class="panel" id="lotDetailPanel">
+              <div class="panel-head inline">
+                <h3 id="lotDetailTitle">Gate Station</h3>
+                <div class="compact-actions">
+                  <button class="ghost compact-btn" id="lotDetailCloseBtn" type="button">Refresh Feed</button>
+                </div>
+              </div>
+
+              <section class="view-grid two-col panel-content">
+                <article class="panel sub">
+                  <div class="panel-head">
+                    <h3>Entry Lane</h3>
+                    <span id="lotEntryStreamStatus" class="stream-status mode-none"></span>
+                  </div>
+                  <div class="preview">
+                    <video id="lotEntryVideo" class="stream-video" autoplay muted playsinline></video>
+                    <canvas id="lotEntryCanvas"></canvas>
+                    <span class="placeholder" id="lotEntryPlaceholder">No entry camera assigned</span>
+                  </div>
+                  <div class="panel-content">
+                    <img id="lotEntryCaptureImg" alt="Entry capture" class="capture-img" />
+                    <div class="capture-status-row">
+                      <span class="capture-status is-off" id="lotEntryCaptureStatus">RFID In: Idle</span>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="panel sub">
+                  <div class="panel-head">
+                    <h3>Exit Lane</h3>
+                    <span id="lotExitStreamStatus" class="stream-status mode-none"></span>
+                  </div>
+                  <div class="preview">
+                    <video id="lotExitVideo" class="stream-video" autoplay muted playsinline></video>
+                    <canvas id="lotExitCanvas"></canvas>
+                    <span class="placeholder" id="lotExitPlaceholder">No exit camera assigned</span>
+                  </div>
+                  <div class="panel-content">
+                    <div class="capture-compare">
+                      <div class="capture-compare-half">
+                        <span class="capture-compare-label">Entry Reference</span>
+                        <img id="lotExitCaptureRefImg" alt="Entry reference" class="capture-img" />
+                      </div>
+                      <div class="capture-compare-half">
+                        <span class="capture-compare-label">Exit Capture</span>
+                        <img id="lotExitCaptureImg" alt="Exit capture" class="capture-img" />
+                      </div>
+                    </div>
+                    <div class="capture-status-row">
+                      <span class="capture-status is-off" id="lotExitCaptureStatus">RFID Out: Idle</span>
+                    </div>
+                  </div>
+                </article>
+              </section>
+
+              <div class="panel-content" style="padding-top:0;">
+                <div class="subtab-bar" style="margin-bottom:0.9rem;">
+                  <button class="subtab-btn is-active" type="button" data-lot-tab="activity">Gate Activity</button>
+                  <button class="subtab-btn" type="button" data-lot-tab="snapshots">Snapshots</button>
+                </div>
+
+                <div class="subpanel is-active" data-lot-panel="activity">
+                  <div class="table-wrap tall">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Time</th>
+                          <th>Dir</th>
+                          <th>Plate</th>
+                          <th>Vehicle</th>
+                          <th>RFID</th>
+                          <th>Status</th>
+                          <th>AI Match</th>
+                          <th>Decision</th>
+                        </tr>
+                      </thead>
+                      <tbody id="lotDetailLogBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="subpanel" data-lot-panel="snapshots">
+                  <div class="compact-actions" style="margin-bottom:0.75rem;">
+                    <select id="snapshotLotFilter" class="compact-select" aria-label="Snapshot lot filter"></select>
+                    <button class="ghost compact-btn" id="snapshotRefreshBtn" type="button">Refresh</button>
+                  </div>
+                  <div class="table-wrap tall">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Time</th>
+                          <th>Lot</th>
+                          <th>Dir</th>
+                          <th>Plate</th>
+                          <th>RFID</th>
+                          <th>Camera</th>
+                          <th>Photo</th>
+                        </tr>
+                      </thead>
+                      <tbody id="snapshotBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel" id="slotGuidancePanel">
+              <div class="panel-head inline">
+                <div>
+                  <h3>8-Slot Hybrid Guidance</h3>
+                  <p class="muted" id="slotTelemetryLine" style="margin:2px 0 0; font-size:0.8rem;">Zone A: 4 Ultrasonic · Zone B: 4 Camera AI · Waiting for lot</p>
+                </div>
+                <div class="compact-actions">
+                  <span class="chip chip-neutral" id="slotGuideChip">GUIDE: -</span>
+                  <span class="chip chip-neutral" id="slotGateOnlineChip">Gate: -</span>
+                  <span class="chip chip-neutral" id="slotNodesOnlineChip">Zone A: -</span>
+                  <span class="chip chip-neutral" id="slotCoreiotChip">CoreIOT: Off</span>
+                </div>
+              </div>
+              <div class="panel-content" style="display:grid; gap:14px;">
+                <div class="slot-metrics-strip" id="slotMetricsStrip">
+                  <span class="slot-metric-pill" id="slotMetricEntryUs">Entry US: -</span>
+                  <span class="slot-metric-pill" id="slotMetricExitUs">Exit US: -</span>
+                  <span class="slot-metric-pill" id="slotMetricRelay">Relay CH1/CH2: Off</span>
+                  <span class="slot-metric-pill" id="slotMetricEspLoss">ESP-NOW Loss: 0%</span>
+                  <span class="slot-metric-pill" id="slotMetricAiLatency">Slot AI: -</span>
+                  <div class="slot-moto-box">
+                    <span class="mono" id="slotMotoLabel">Moto: 0/30</span>
+                    <button type="button" class="mini-btn" id="slotMotoDecBtn" title="Decrease occupied">-</button>
+                    <button type="button" class="mini-btn" id="slotMotoIncBtn" title="Increase occupied">+</button>
+                  </div>
+                </div>
+
+                <div class="slot-zones-grid">
+                  <div class="slot-zone-card">
+                    <div class="slot-zone-head">
+                      <span>Zone A · Ultrasonic (Left)</span>
+                      <span class="chip chip-neutral mono" id="slotZoneACount">0/4 free</span>
+                    </div>
+                    <div class="slot-bay-grid" id="slotGridZoneA"></div>
+                  </div>
+                  <div class="slot-zone-card">
+                    <div class="slot-zone-head">
+                      <span>Zone B · Camera AI (Right)</span>
+                      <span class="chip chip-neutral mono" id="slotZoneBCount">0/4 free</span>
+                    </div>
+                    <div class="slot-bay-grid" id="slotGridZoneB"></div>
+                  </div>
+                </div>
+
+                <div class="slot-cam-bar">
+                  <div class="slot-cam-preview-wrap">
+                    <img id="slotCamPreviewImg" alt="Zone B camera preview" class="slot-cam-preview-img" />
+                    <span class="placeholder" id="slotCamPreviewEmpty">Assign Slot Camera (B1-B4) in Lot Edit to preview</span>
+                  </div>
+                  <div class="slot-cam-controls">
+                    <label style="font-size:0.82rem;">Detection Mode
+                      <select id="slotDetectModeSelect" class="compact-select" aria-label="Slot detection mode">
+                        <option value="auto" selected>Auto (YOLO + Calibrated Baseline)</option>
+                        <option value="yolo">YOLO Vehicle Only</option>
+                        <option value="baseline">Calibrated Baseline Only (Toy Bench)</option>
+                      </select>
+                    </label>
+                    <div class="compact-actions">
+                      <button type="button" class="ghost compact-btn" id="slotCalibrateBtn">Calibrate Empty B1-B4</button>
+                      <button type="button" class="compact-btn" id="slotScanNowBtn">Scan B1-B4 Now</button>
+                      <button type="button" class="ghost compact-btn" id="slotEditRoiBtn">Edit B1-B4 Polygons</button>
+                    </div>
+                    <p class="muted" style="margin:0; font-size:0.78rem;">Click any A1–B4 tile to test manual override &amp; guidance. When B1–B4 is empty, click <strong>Calibrate Empty</strong> once for reliable toy-car detection.</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head inline">
+                <h3>Lot Occupancy Overview</h3>
+                <div class="compact-actions">
+                  <button class="ghost compact-btn" id="liveResetLotBtn" type="button" title="Close stuck active RFID cards and clear pending alerts">Reset Cards</button>
+                  <button class="ghost compact-btn" id="liveManageLotsBtn" type="button">Configure Lots</button>
+                </div>
+              </div>
+              <div class="panel-content" id="overviewLotList">
+                <p class="empty">No parking lots configured.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right 35%: Pending Review Exception List -->
+          <div class="live-queue-col">
+            <article class="panel">
+              <div class="panel-head inline">
+                <h3>Pending Review</h3>
+                <div class="compact-actions">
+                  <button class="ghost compact-btn" id="socRefreshBtn" type="button">Refresh</button>
+                </div>
+              </div>
+              <div class="panel-content" style="padding-bottom:0.75rem; border-bottom:1px solid var(--line-soft);">
+                <div class="field-row-2">
+                  <select id="socLotFilter" class="compact-select" aria-label="Filter lot"></select>
+                  <select id="socStatusFilter" class="compact-select" aria-label="Filter exception status">
+                    <option value="pending" selected>Pending</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="all">All</option>
+                  </select>
+                </div>
+              </div>
+              <div class="panel-content">
+                <div id="socQueueList" class="live-exc-list">
+                  <p class="empty">No exceptions waiting for review.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== MODULE 2: SESSIONS & VEHICLES ===================== -->
+      <section class="view" data-view-panel="sessions">
+        <article class="panel">
+          <div class="panel-head inline">
+            <div class="compact-actions" style="flex:1;">
+              <input id="sessionsSearch" class="search-input" type="search"
+                placeholder="Search plate, RFID, color..." />
+              <select id="sessionsLotFilter" class="compact-select" aria-label="Parking lot">
+                <option value="">All Lots</option>
+              </select>
+              <select id="sessionsVehicleTypeFilter" class="compact-select" aria-label="Vehicle type">
+                <option value="">All Types</option>
+                <option value="Ô tô">Car</option>
+                <option value="Xe máy">Motorbike</option>
+                <option value="Xe tải">Truck</option>
+                <option value="Xe buýt">Bus</option>
+                <option value="Xe van">Van</option>
+                <option value="Xe đạp">Bicycle</option>
+              </select>
+              <select id="sessionsColorFilter" class="compact-select" aria-label="Vehicle color">
+                <option value="">All Colors</option>
+                <option value="Trắng">White</option>
+                <option value="Đen">Black</option>
+                <option value="Xám / Bạc">Silver / Gray</option>
+                <option value="Be / Kem">Beige</option>
+                <option value="Đỏ">Red</option>
+                <option value="Hồng">Pink</option>
+                <option value="Cam">Orange</option>
+                <option value="Vàng">Yellow</option>
+                <option value="Nâu">Brown</option>
+                <option value="Xanh dương">Blue</option>
+                <option value="Xanh lá">Green</option>
+                <option value="Tím">Purple</option>
+              </select>
+              <select id="sessionsGateFilter" class="compact-select" aria-label="Gate decision">
+                <option value="">All Decisions</option>
+                <option value="auto_open">Auto Open</option>
+                <option value="soc_pending">Pending Review</option>
+                <option value="soc_approved">Approved</option>
+                <option value="soc_rejected">Held</option>
+              </select>
+              <input id="sessionsDateFrom" class="compact-select" type="date" aria-label="From date"
+                title="From date" />
+              <input id="sessionsDateTo" class="compact-select" type="date" aria-label="To date" title="To date" />
+              <label class="inline-checkbox"><input type="checkbox" id="historyActiveOnly" /> Active only</label>
+              <select id="historyLimit" class="compact-select" aria-label="Limit">
+                <option value="30">30</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="200">200</option>
+              </select>
+              <button class="ghost compact-btn" id="historyRefreshBtn" type="button">Refresh</button>
+            </div>
+          </div>
+        </article>
+
+        <section class="master-detail">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Sessions</h3>
+              <span class="chip chip-neutral" id="sessionsCountBadge">0</span>
+            </div>
+            <div class="table-wrap tall">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Plate</th>
+                    <th>Vehicle</th>
+                    <th>Entry</th>
+                    <th>Fee</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="historySessionBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel inspector-panel" id="sessionInspectorPanel">
+            <div class="inspector-head">
+              <div class="inspector-title">
+                <span class="inspector-plate" id="sessionInspectorPlate">Select a session</span>
+                <span class="inspector-id mono" id="sessionInspectorId"></span>
+              </div>
+              <span id="sessionInspectorStatus"></span>
+            </div>
+
+            <div class="inspector-tabs" role="tablist" aria-label="Session detail tabs">
+              <button class="inspector-tab-btn is-active" type="button" role="tab" aria-selected="true"
+                data-session-tab="overview">Overview</button>
+              <button class="inspector-tab-btn" type="button" role="tab" aria-selected="false"
+                data-session-tab="photos">Photos</button>
+              <button class="inspector-tab-btn" type="button" role="tab" aria-selected="false" data-session-tab="ai">AI
+                Match</button>
+              <button class="inspector-tab-btn" type="button" role="tab" aria-selected="false"
+                data-session-tab="gate">Gate &amp; Log</button>
+            </div>
+
+            <div class="inspector-body">
+              <p class="empty" id="sessionInspectorEmpty">Click any session row to inspect details.</p>
+              <div id="sessionInspectorContent" style="display:none;">
+                <div class="subpanel is-active" data-session-tabpanel="overview" id="sessionTabOverview"></div>
+                <div class="subpanel" data-session-tabpanel="photos" id="sessionTabPhotos"></div>
+                <div class="subpanel" data-session-tabpanel="ai" id="sessionTabAi"></div>
+                <div class="subpanel" data-session-tabpanel="gate" id="sessionTabGate"></div>
+              </div>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <!-- ===================== MODULE 3: PASSES & CARDS ===================== -->
+      <section class="view" data-view-panel="passes">
+        <section class="master-detail">
+          <article class="panel">
+            <div class="panel-head inline">
+              <h3>Registered RFID Cards</h3>
+              <input id="rfidCardSearch" class="search-input" type="search" placeholder="Filter ID, plate, owner..." />
+            </div>
+            <form id="rfidCardForm" class="stack-form" style="border-bottom:1px solid var(--line-soft);">
+              <div class="field-row-2">
+                <input id="rfidCardId" class="mono" placeholder="Card ID (e.g. 8E:68:B9:06)" required />
+                <input id="rfidCardPlate" class="mono" placeholder="License plate" required />
+              </div>
+              <div class="field-row-2">
+                <input id="rfidCardOwner" placeholder="Owner name (optional)" />
+                <button type="submit">+ Add Card</button>
+              </div>
+            </form>
+            <div class="table-wrap tall">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Card ID</th>
+                    <th>Plate</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="rfidCardBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head inline">
+              <h3>Recent RFID Events</h3>
+            </div>
+            <div class="table-wrap tall">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Card</th>
+                    <th>Status</th>
+                    <th>Plate</th>
+                  </tr>
+                </thead>
+                <tbody id="rfidLogBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <!-- ===================== MODULE 4: ANALYTICS & LOGS ===================== -->
+      <section class="view" data-view-panel="analytics">
+        <div class="subtab-bar">
+          <button class="subtab-btn is-active" type="button" data-analytics-tab="reports">Reports</button>
+          <button class="subtab-btn" type="button" data-analytics-tab="plates">Plate Reads</button>
+          <button class="subtab-btn" type="button" data-analytics-tab="logs">System Logs</button>
+        </div>
+
+        <div class="subpanel is-active" data-analytics-panel="reports">
+          <article class="panel">
+            <div class="panel-head inline">
+              <h3>Traffic &amp; Revenue</h3>
+              <div class="compact-actions">
+                <select id="reportsLotFilter" class="compact-select" aria-label="Parking lot">
+                  <option value="">All Lots</option>
+                </select>
+                <select id="reportsDays" class="compact-select" aria-label="Report period">
+                  <option value="7" selected>7 days</option>
+                  <option value="14">14 days</option>
+                  <option value="30">30 days</option>
+                </select>
+                <button class="ghost compact-btn" id="reportsRefreshBtn" type="button">Refresh</button>
+              </div>
+            </div>
+          </article>
+
+          <section class="kpi-grid">
+            <article class="kpi-card accent-green">
+              <span class="kpi-label">Revenue</span>
+              <strong class="kpi-value" id="rpRevenue">0</strong>
+            </article>
+            <article class="kpi-card accent-blue">
+              <span class="kpi-label">Completed</span>
+              <strong class="kpi-value" id="rpSessions">0</strong>
+            </article>
+            <article class="kpi-card accent-cyan">
+              <span class="kpi-label">Avg Duration</span>
+              <strong class="kpi-value" id="rpAvgDuration">0</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Peak Hour</span>
+              <strong class="kpi-value" id="rpPeakHour">-</strong>
+            </article>
+          </section>
+
+          <section class="view-grid two-col">
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Daily Entries &amp; Exits</h3>
+              </div>
+              <div class="panel-content chart-wrap" style="position:relative;">
+                <canvas id="dailyChartCanvas" height="240"></canvas>
+                <div class="chart-legend">
+                  <span><i class="dot dot-in"></i> Entry</span>
+                  <span><i class="dot dot-out"></i> Exit</span>
+                </div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Hourly Entries</h3>
+              </div>
+              <div class="panel-content chart-wrap" style="position:relative;">
+                <canvas id="hourChartCanvas" height="240"></canvas>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <div class="subpanel" data-analytics-panel="plates">
+          <article class="panel">
+            <div class="panel-head inline">
+              <h3>Plate Reads</h3>
+              <div class="compact-actions">
+                <input id="platesSearch" class="search-input" type="search" placeholder="Search plate or camera..." />
+                <select id="platesLinkedFilter" class="compact-select" aria-label="Link status">
+                  <option value="">All Status</option>
+                  <option value="true">Linked</option>
+                  <option value="false">Unlinked</option>
+                </select>
+                <select id="platesLimit" class="compact-select" aria-label="Plate rows">
+                  <option value="30">30</option>
+                  <option value="50" selected>50</option>
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                </select>
+                <button class="ghost compact-btn" id="platesRefreshBtn" type="button">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap tall">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Camera</th>
+                    <th>Plate</th>
+                    <th>Type</th>
+                    <th>Color</th>
+                    <th>Confidence</th>
+                    <th>Linked</th>
+                  </tr>
+                </thead>
+                <tbody id="historyPlateBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <div class="subpanel" data-analytics-panel="logs">
+          <article class="panel">
+            <div class="panel-head inline">
+              <h3>System Logs</h3>
+              <div class="compact-actions">
+                <input id="logSearch" class="search-input" type="search" placeholder="Search log message..." />
+                <select id="logTypeFilter" class="compact-select" aria-label="Log type">
+                  <option value="">All Types</option>
+                  <option value="rfid_in">RFID IN</option>
+                  <option value="rfid_out">RFID OUT</option>
+                  <option value="plate_read">PLATE</option>
+                  <option value="session_in">ENTRY</option>
+                  <option value="session_out">EXIT</option>
+                  <option value="remote_gate">GATE</option>
+                  <option value="soc_action">REVIEW</option>
+                  <option value="coreiot_rpc">COREIOT</option>
+                  <option value="camera_added">CAM +</option>
+                  <option value="camera_removed">CAM -</option>
+                </select>
+                <label>Window
+                  <select id="logHours" class="compact-select">
+                    <option value="1">1h</option>
+                    <option value="6">6h</option>
+                    <option value="12">12h</option>
+                    <option value="24" selected>24h</option>
+                    <option value="72">72h</option>
+                  </select>
+                </label>
+                <label>Rows
+                  <select id="logLimit" class="compact-select">
+                    <option value="50">50</option>
+                    <option value="100" selected>100</option>
+                    <option value="200">200</option>
+                    <option value="500">500</option>
+                  </select>
+                </label>
+                <label class="inline-checkbox"><input type="checkbox" id="logAutoRefresh" checked /> Auto</label>
+                <button class="ghost compact-btn" id="logRefreshBtn" type="button">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap tall">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="logBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================== MODULE 5: SETUP & SYSTEM ===================== -->
+      <section class="view" data-view-panel="setup">
+        <div class="subtab-bar">
+          <button class="subtab-btn is-active" type="button" data-setup-tab="lots">Parking Lots</button>
+          <button class="subtab-btn" type="button" data-setup-tab="cameras">Cameras</button>
+          <button class="subtab-btn" type="button" data-setup-tab="ai">AI Lab</button>
+          <button class="subtab-btn" type="button" data-setup-tab="system">System</button>
+          <button class="subtab-btn" type="button" data-setup-tab="account">Account</button>
+        </div>
+
+        <!-- Setup Sub-Tab 1: Parking Lots -->
+        <div class="subpanel is-active" data-setup-panel="lots">
+          <article class="panel">
+            <div class="panel-head inline">
+              <h3>Parking Lots Configuration</h3>
+              <div class="compact-actions">
+                <button class="danger-soft compact-btn" id="lotWipeDemoBtn" type="button" title="Delete all test sessions and RFID logs while preserving lot settings and B1-B4 baselines">Wipe Demo History</button>
+                <button id="openLotModalBtn" type="button">+ New Lot</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Lot</th>
+                    <th>Capacity</th>
+                    <th>Occupancy</th>
+                    <th>Fee</th>
+                    <th>Entry Cam</th>
+                    <th>Exit Cam</th>
+                    <th>Slot Cam</th>
+                    <th>AI</th>
+                    <th>RFID Port</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="lotBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <!-- Setup Sub-Tab 2: Cameras -->
+        <div class="subpanel" data-setup-panel="cameras">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Add Camera</h3>
+            </div>
+            <form id="cameraForm" class="camera-form">
+              <input id="cameraName" name="cameraName" placeholder="Camera name" required />
+              <input id="cameraUrl" class="mono" name="cameraUrl" placeholder="0, 1 (USB) or rtsp://, http://"
+                required />
+              <button type="submit">+ Add Camera</button>
+            </form>
+          </article>
+
+          <article class="panel focus-panel is-hidden" id="focusPanel">
+            <div class="panel-head inline">
+              <div>
+                <h3 id="focusTitle">Camera Focus</h3>
+                <p class="muted" id="focusMeta" style="margin:2px 0 0; font-size:0.84rem;">Select a camera</p>
+              </div>
+              <div class="compact-actions">
+                <span id="focusStreamStatus" class="stream-status mode-none"></span>
+                <button class="ghost compact-btn" id="focusFullscreenBtn" type="button">Fullscreen</button>
+                <button class="ghost compact-btn" id="focusCloseBtn" type="button">Close</button>
+              </div>
+            </div>
+            <div class="focus-stage">
+              <video id="focusVideo" class="stream-video" autoplay muted playsinline></video>
+              <canvas id="focusCanvas"></canvas>
+              <span class="placeholder" id="focusPlaceholder">No camera selected</span>
+            </div>
+          </article>
+
+          <section class="camera-grid" id="cameraGrid"></section>
+        </div>
+
+        <!-- Setup Sub-Tab 3: AI Lab -->
+        <div class="subpanel" data-setup-panel="ai">
+          <div class="ai-subtab-nav">
+            <button type="button" class="ai-subtab-btn is-active" id="aiSubtabColorBtn">
+              <svg class="ai-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2.5" y="4.5" width="8" height="6.5" rx="1.2" />
+                <rect x="13.5" y="4.5" width="8" height="6.5" rx="1.2" />
+                <rect x="2.5" y="13" width="8" height="6.5" rx="1.2" />
+                <rect x="13.5" y="13" width="8" height="6.5" rx="1.2" />
+              </svg>
+              <span>4-Cam Re-ID</span>
+            </button>
+            <button type="button" class="ai-subtab-btn" id="aiSubtabPlateBtn">
+              <svg class="ai-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <circle cx="9.5" cy="12" r="2.5" />
+                <path d="M14 10h4M14 14h3" />
+              </svg>
+              <span>Image &amp; Live</span>
+            </button>
+            <button type="button" class="ai-subtab-btn" id="aiSubtabSlotBtn">
+              <svg class="ai-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2.5" y="4.5" width="4" height="15" rx="1" />
+                <rect x="7.8" y="4.5" width="4" height="15" rx="1" />
+                <rect x="13.2" y="4.5" width="4" height="15" rx="1" />
+                <rect x="18.5" y="4.5" width="3" height="15" rx="1" />
+              </svg>
+              <span>Slot AI</span>
+            </button>
+            <button type="button" class="ai-subtab-btn" id="aiSubtabModelsBtn">
+              <svg class="ai-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="4" y="4" width="16" height="16" rx="2.5" />
+                <path d="M9 9h6v6H9z" />
+              </svg>
+              <span>Models</span>
+            </button>
+          </div>
+
+          <!-- AI Sub-Tab 1: 4-CAM RE-ID -->
+          <div id="aiSubpanelColor" class="ai-subpanel is-active">
+            <div class="ai-header-stack">
+              <div class="ai-quick-samples">
+                <span class="ai-quick-samples-label">Presets:</span>
+                <button type="button" class="ai-sample-btn" id="aiDemoCarMatch">Car · Match</button>
+                <button type="button" class="ai-sample-btn" id="aiDemoCarDiff">Car · Mismatch</button>
+                <button type="button" class="ai-sample-btn" id="aiDemoMotoMatch">Moto · Match</button>
+                <button type="button" class="ai-sample-btn" id="aiDemoMotoDiff">Moto · Mismatch</button>
+                <label class="ai-blur-toggle" for="aiFourExitBlurToggle">
+                  <input type="checkbox" id="aiFourExitBlurToggle" />
+                  <span>Blur Exit Cam</span>
+                </label>
+                <button type="button" class="ghost compact-btn" id="aiDualResetBtn" style="margin-left:auto;">Clear
+                  All</button>
+              </div>
+
+              <div id="aiDualVerdictBanner" class="ai-compare-banner uncertain">
+                <div class="ai-compare-header">
+                  <div>
+                    <span id="aiDualVerdictTag" class="ai-compare-verdict-tag">WAITING FOR ENTRY &amp; EXIT</span>
+                    <div id="aiDualVerdictReason" class="ai-compare-reason">
+                      Pick a preset or drop/paste images into Entry and Exit slots.
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="muted"
+                      style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Mode</span>
+                    <span class="ai-reid-chip" id="aiMatchModeBadge">IDLE</span>
+                  </div>
+                </div>
+                <div class="ai-compare-cols four-cam">
+                  <div class="ai-compare-item">
+                    <div class="ai-compare-item-lbl">Entry / Exit Plate</div>
+                    <div class="ai-compare-item-val mono" id="aiDualPlateVal">-</div>
+                  </div>
+                  <div class="ai-compare-item">
+                    <div class="ai-compare-item-lbl">Re-ID Score</div>
+                    <div class="ai-compare-item-val mono" id="aiDualReIdScoreVal">-</div>
+                  </div>
+                  <div class="ai-compare-item">
+                    <div class="ai-compare-item-lbl">Entry (Front / Rear)</div>
+                    <div class="ai-compare-item-val" id="aiDualFrontColorVal">-</div>
+                  </div>
+                  <div class="ai-compare-item">
+                    <div class="ai-compare-item-lbl">Exit (Front / Rear)</div>
+                    <div class="ai-compare-item-val" id="aiDualRearColorVal">-</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PAIR 1: FRONT CAMERAS -->
+            <div class="ai-pair-card">
+              <div class="ai-pair-card-head">
+                <span class="ai-pair-card-title">Front Cameras · Entry ↔ Exit</span>
+                <span class="ai-reid-chip" id="aiPairFrontBadge">--</span>
+              </div>
+              <div class="ai-dual-columns">
+                <div class="ai-cam-slot is-focused" id="aiSlotEntryFront">
+                  <div class="ai-cam-slot-header">
+                    <div class="ai-cam-slot-titlewrap">
+                      <span class="ai-cam-badge entry">Entry · Front</span>
+                      <span class="ai-slot-focus-text" id="aiEntryFrontStatusText">Selected (Ctrl+V)</span>
+                    </div>
+                    <div class="ai-slot-source-nav">
+                      <button type="button" class="ai-source-btn is-active" data-slot="entry_front"
+                        data-source="image">Image</button>
+                      <button type="button" class="ai-source-btn" data-slot="entry_front" data-source="camera">Live
+                        Cam</button>
+                    </div>
+                  </div>
+                  <div class="ai-live-slot-controls" id="aiLiveControlsEntryFront" style="display:none;">
+                    <select id="aiDualCamSelectEntryFront" class="ai-live-cam-select"></select>
+                    <button type="button" class="ai-dual-live-btn" id="aiDualLiveBtnEntryFront">Start Cam</button>
+                    <span class="ai-live-slot-status" id="aiLiveStatusEntryFront">Idle</span>
+                  </div>
+                  <div class="ai-slot-dropzone" id="aiDropzoneEntryFront">
+                    <input type="file" id="aiFileInputEntryFront" accept="image/*" style="display:none;" />
+                    <div class="ai-dropzone-inner">
+                      <div class="ai-dropzone-title">Drop image or press <code>Ctrl + V</code></div>
+                      <div class="ai-dropzone-hint">or <span class="btn-link">browse file</span></div>
+                    </div>
+                  </div>
+                  <div class="ai-slot-stage" id="aiStageWrapEntryFront" style="display:none;">
+                    <canvas id="aiCanvasEntryFront"></canvas>
+                    <div class="ai-image-actions">
+                      <button type="button" class="ghost compact-btn" id="aiResetEntryFrontBtn">Change</button>
+                      <span id="aiMetaEntryFront" class="muted mono" style="font-size:0.78rem;"></span>
+                    </div>
+                  </div>
+                  <div class="ai-roi-mode-bar" id="aiRoiBarEntryFront">
+                    <span class="ai-roi-bar-label">ROI:</span>
+                    <button type="button" class="ai-roi-btn is-active" data-slot="entry_front" data-mode="auto">Hood /
+                      Body</button>
+                    <button type="button" class="ai-roi-btn" data-slot="entry_front" data-mode="full">Full
+                      Vehicle</button>
+                    <button type="button" class="ai-roi-btn" data-slot="entry_front" data-mode="custom">Custom</button>
+                  </div>
+                  <div class="ai-roi-hint" id="aiRoiHintEntryFront" style="display:none;">Drag on image to draw ROI
+                  </div>
+                  <div class="ai-slot-result-box">
+                    <div class="ai-result-label">Entry · Front Result</div>
+                    <div id="aiEntryFrontResult" class="ai-result-val">No image</div>
+                    <div id="aiEntryFrontBars" class="ai-color-bars"></div>
+                  </div>
+                </div>
+
+                <div class="ai-cam-slot" id="aiSlotExitFront">
+                  <div class="ai-cam-slot-header">
+                    <div class="ai-cam-slot-titlewrap">
+                      <span class="ai-cam-badge exit">Exit · Front</span>
+                      <span class="ai-slot-focus-text" id="aiExitFrontStatusText">Click to paste</span>
+                    </div>
+                    <div class="ai-slot-source-nav">
+                      <button type="button" class="ai-source-btn is-active" data-slot="exit_front"
+                        data-source="image">Image</button>
+                      <button type="button" class="ai-source-btn" data-slot="exit_front" data-source="camera">Live
+                        Cam</button>
+                    </div>
+                  </div>
+                  <div class="ai-live-slot-controls" id="aiLiveControlsExitFront" style="display:none;">
+                    <select id="aiDualCamSelectExitFront" class="ai-live-cam-select"></select>
+                    <button type="button" class="ai-dual-live-btn" id="aiDualLiveBtnExitFront">Start Cam</button>
+                    <span class="ai-live-slot-status" id="aiLiveStatusExitFront">Idle</span>
+                  </div>
+                  <div class="ai-slot-dropzone" id="aiDropzoneExitFront">
+                    <input type="file" id="aiFileInputExitFront" accept="image/*" style="display:none;" />
+                    <div class="ai-dropzone-inner">
+                      <div class="ai-dropzone-title">Drop image or press <code>Ctrl + V</code></div>
+                      <div class="ai-dropzone-hint">or <span class="btn-link">browse file</span></div>
+                    </div>
+                  </div>
+                  <div class="ai-slot-stage" id="aiStageWrapExitFront" style="display:none;">
+                    <canvas id="aiCanvasExitFront"></canvas>
+                    <div class="ai-image-actions">
+                      <button type="button" class="ghost compact-btn" id="aiResetExitFrontBtn">Change</button>
+                      <span id="aiMetaExitFront" class="muted mono" style="font-size:0.78rem;"></span>
+                    </div>
+                  </div>
+                  <div class="ai-roi-mode-bar" id="aiRoiBarExitFront">
+                    <span class="ai-roi-bar-label">ROI:</span>
+                    <button type="button" class="ai-roi-btn is-active" data-slot="exit_front" data-mode="auto">Hood /
+                      Body</button>
+                    <button type="button" class="ai-roi-btn" data-slot="exit_front" data-mode="full">Full
+                      Vehicle</button>
+                    <button type="button" class="ai-roi-btn" data-slot="exit_front" data-mode="custom">Custom</button>
+                  </div>
+                  <div class="ai-roi-hint" id="aiRoiHintExitFront" style="display:none;">Drag on image to draw ROI</div>
+                  <div class="ai-slot-result-box">
+                    <div class="ai-result-label">Exit · Front Result</div>
+                    <div id="aiExitFrontResult" class="ai-result-val">No image</div>
+                    <div id="aiExitFrontBars" class="ai-color-bars"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PAIR 2: REAR CAMERAS -->
+            <div class="ai-pair-card">
+              <div class="ai-pair-card-head">
+                <span class="ai-pair-card-title">Rear Cameras · Entry ↔ Exit</span>
+                <span class="ai-reid-chip" id="aiPairRearBadge">--</span>
+              </div>
+              <div class="ai-dual-columns">
+                <div class="ai-cam-slot" id="aiSlotEntryRear">
+                  <div class="ai-cam-slot-header">
+                    <div class="ai-cam-slot-titlewrap">
+                      <span class="ai-cam-badge entry">Entry · Rear</span>
+                      <span class="ai-slot-focus-text" id="aiEntryRearStatusText">Click to paste</span>
+                    </div>
+                    <div class="ai-slot-source-nav">
+                      <button type="button" class="ai-source-btn is-active" data-slot="entry_rear"
+                        data-source="image">Image</button>
+                      <button type="button" class="ai-source-btn" data-slot="entry_rear" data-source="camera">Live
+                        Cam</button>
+                    </div>
+                  </div>
+                  <div class="ai-live-slot-controls" id="aiLiveControlsEntryRear" style="display:none;">
+                    <select id="aiDualCamSelectEntryRear" class="ai-live-cam-select"></select>
+                    <button type="button" class="ai-dual-live-btn" id="aiDualLiveBtnEntryRear">Start Cam</button>
+                    <span class="ai-live-slot-status" id="aiLiveStatusEntryRear">Idle</span>
+                  </div>
+                  <div class="ai-slot-dropzone" id="aiDropzoneEntryRear">
+                    <input type="file" id="aiFileInputEntryRear" accept="image/*" style="display:none;" />
+                    <div class="ai-dropzone-inner">
+                      <div class="ai-dropzone-title">Drop image or press <code>Ctrl + V</code></div>
+                      <div class="ai-dropzone-hint">or <span class="btn-link">browse file</span></div>
+                    </div>
+                  </div>
+                  <div class="ai-slot-stage" id="aiStageWrapEntryRear" style="display:none;">
+                    <canvas id="aiCanvasEntryRear"></canvas>
+                    <div class="ai-image-actions">
+                      <button type="button" class="ghost compact-btn" id="aiResetEntryRearBtn">Change</button>
+                      <span id="aiMetaEntryRear" class="muted mono" style="font-size:0.78rem;"></span>
+                    </div>
+                  </div>
+                  <div class="ai-roi-mode-bar" id="aiRoiBarEntryRear">
+                    <span class="ai-roi-bar-label">ROI:</span>
+                    <button type="button" class="ai-roi-btn is-active" data-slot="entry_rear" data-mode="auto">Rear /
+                      Trunk</button>
+                    <button type="button" class="ai-roi-btn" data-slot="entry_rear" data-mode="full">Full
+                      Vehicle</button>
+                    <button type="button" class="ai-roi-btn" data-slot="entry_rear" data-mode="custom">Custom</button>
+                  </div>
+                  <div class="ai-roi-hint" id="aiRoiHintEntryRear" style="display:none;">Drag on image to draw ROI</div>
+                  <div class="ai-slot-result-box">
+                    <div class="ai-result-label">Entry · Rear Result</div>
+                    <div id="aiEntryRearResult" class="ai-result-val">No image</div>
+                    <div id="aiEntryRearBars" class="ai-color-bars"></div>
+                  </div>
+                </div>
+
+                <div class="ai-cam-slot" id="aiSlotExitRear">
+                  <div class="ai-cam-slot-header">
+                    <div class="ai-cam-slot-titlewrap">
+                      <span class="ai-cam-badge exit">Exit · Rear</span>
+                      <span class="ai-slot-focus-text" id="aiExitRearStatusText">Click to paste</span>
+                    </div>
+                    <div class="ai-slot-source-nav">
+                      <button type="button" class="ai-source-btn is-active" data-slot="exit_rear"
+                        data-source="image">Image</button>
+                      <button type="button" class="ai-source-btn" data-slot="exit_rear" data-source="camera">Live
+                        Cam</button>
+                    </div>
+                  </div>
+                  <div class="ai-live-slot-controls" id="aiLiveControlsExitRear" style="display:none;">
+                    <select id="aiDualCamSelectExitRear" class="ai-live-cam-select"></select>
+                    <button type="button" class="ai-dual-live-btn" id="aiDualLiveBtnExitRear">Start Cam</button>
+                    <span class="ai-live-slot-status" id="aiLiveStatusExitRear">Idle</span>
+                  </div>
+                  <div class="ai-slot-dropzone" id="aiDropzoneExitRear">
+                    <input type="file" id="aiFileInputExitRear" accept="image/*" style="display:none;" />
+                    <div class="ai-dropzone-inner">
+                      <div class="ai-dropzone-title">Drop image or press <code>Ctrl + V</code></div>
+                      <div class="ai-dropzone-hint">or <span class="btn-link">browse file</span></div>
+                    </div>
+                  </div>
+                  <div class="ai-slot-stage" id="aiStageWrapExitRear" style="display:none;">
+                    <canvas id="aiCanvasExitRear"></canvas>
+                    <div class="ai-image-actions">
+                      <button type="button" class="ghost compact-btn" id="aiResetExitRearBtn">Change</button>
+                      <span id="aiMetaExitRear" class="muted mono" style="font-size:0.78rem;"></span>
+                    </div>
+                  </div>
+                  <div class="ai-roi-mode-bar" id="aiRoiBarExitRear">
+                    <span class="ai-roi-bar-label">ROI:</span>
+                    <button type="button" class="ai-roi-btn is-active" data-slot="exit_rear" data-mode="auto">Rear /
+                      Trunk</button>
+                    <button type="button" class="ai-roi-btn" data-slot="exit_rear" data-mode="full">Full
+                      Vehicle</button>
+                    <button type="button" class="ai-roi-btn" data-slot="exit_rear" data-mode="custom">Custom</button>
+                  </div>
+                  <div class="ai-roi-hint" id="aiRoiHintExitRear" style="display:none;">Drag on image to draw ROI</div>
+                  <div class="ai-slot-result-box">
+                    <div class="ai-result-label">Exit · Rear Result</div>
+                    <div id="aiExitRearResult" class="ai-result-val">No image</div>
+                    <div id="aiExitRearBars" class="ai-color-bars"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Sub-Tab 2: IMAGE & LIVE -->
+          <div id="aiSubpanelPlate" class="ai-subpanel">
+            <article class="panel">
+              <div class="panel-head inline">
+                <h3>Single Image Analysis</h3>
+                <div class="compact-actions">
+                  <label class="inline-checkbox">
+                    <input id="aiImageSimulateBlur" type="checkbox" />
+                    Simulate blur / dark
+                  </label>
+                </div>
+              </div>
+              <div class="panel-content">
+                <div id="aiImageDropzone" class="ai-dropzone">
+                  <input id="aiImageFileInput" type="file" accept="image/*" style="display:none;" />
+                  <div class="ai-dropzone-inner">
+                    <div class="ai-dropzone-title">
+                      Drop image, press <code>Ctrl + V</code>, or <button type="button" class="btn-link"
+                        id="aiImageBrowseBtn">browse file</button>
+                    </div>
+                    <p class="ai-dropzone-hint">Detects plate, vehicle type, and body color.</p>
+                  </div>
+                </div>
+
+                <div id="aiImageLoading" class="ai-image-loading" style="display:none;">
+                  <span class="spinner"></span>
+                  <span>Analyzing image…</span>
+                </div>
+
+                <div id="aiImageResultWrap" style="display:none; margin-top:12px;">
+                  <div class="ai-image-grid">
+                    <div class="ai-image-stage">
+                      <canvas id="aiImageCanvas"></canvas>
+                      <div class="ai-image-actions">
+                        <button type="button" class="ghost compact-btn" id="aiImageResetBtn">Choose Another</button>
+                        <span id="aiImageMeta" class="muted mono" style="font-size:0.8rem;"></span>
+                      </div>
+                    </div>
+                    <div class="ai-image-details">
+                      <div class="ai-result-card">
+                        <div class="ai-result-label">License Plate</div>
+                        <div id="aiImagePlateResult" class="ai-result-val mono">-</div>
+                      </div>
+                      <div class="ai-result-card">
+                        <div class="ai-result-label">Vehicle Type</div>
+                        <div id="aiImageVehicleTypeResult" class="ai-result-val">-</div>
+                      </div>
+                      <div class="ai-result-card">
+                        <div class="ai-result-label">Body Color</div>
+                        <div id="aiImageColorResult" class="ai-result-val">-</div>
+                        <div id="aiImageColorBars" class="ai-color-bars"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head inline">
+                <h3>Live Camera AI Test</h3>
+                <div class="compact-actions">
+                  <select id="aiCameraSelect" class="compact-select"></select>
+                  <button type="button" class="compact-btn" id="aiLiveStartBtn">Start</button>
+                  <button type="button" class="ghost compact-btn" id="aiLiveStopBtn" disabled>Stop</button>
+                </div>
+              </div>
+              <div class="panel-content">
+                <div class="ai-live-stage">
+                  <canvas id="aiLiveCanvas"></canvas>
+                  <span class="placeholder" id="aiLivePlaceholder">Select a camera and click Start</span>
+                </div>
+                <p class="muted" id="aiLiveStatus" style="margin:0;"></p>
+              </div>
+            </article>
+          </div>
+
+          <!-- AI Sub-Tab 3: SLOT AI TEST (Sandbox isolated from Live Operations) -->
+          <div id="aiSubpanelSlot" class="ai-subpanel">
+            <article class="panel">
+              <div class="panel-head inline">
+                <div>
+                  <h3>Slot AI Sandbox Controls</h3>
+                  <p class="muted" style="margin:2px 0 0; font-size:0.8rem;">Isolated B1–B4 test bench — does not modify Live Operations or hardware.</p>
+                </div>
+                <div class="compact-actions">
+                  <span class="chip chip-neutral" id="aiSlotBaselineChip">No Empty Baseline</span>
+                </div>
+              </div>
+              <div class="panel-content ai-slot-toolbar">
+                <div class="ai-slot-toolbar-row">
+                  <label style="font-size:0.82rem;">Detection Mode
+                    <select id="aiSlotDetectMode" class="compact-select" aria-label="Slot Lab detection mode">
+                      <option value="auto" selected>Auto (YOLO + Calibrated Baseline)</option>
+                      <option value="yolo">YOLO Vehicle Only</option>
+                      <option value="baseline">Calibrated Baseline Only (Toy Bench)</option>
+                    </select>
+                  </label>
+                  <button type="button" class="ghost compact-btn" id="aiSlotPreset1x4Btn">1×4 (B4→B1)</button>
+                  <button type="button" class="ghost compact-btn" id="aiSlotPreset2x2Btn">2×2 Grid</button>
+                  <button type="button" class="ghost compact-btn" id="aiSlotFlipBtn">Flip B1↔B4</button>
+                  <button type="button" class="ghost compact-btn" id="aiSlotImportLotBtn">Import Live Lot</button>
+                  <button type="button" class="ghost compact-btn" id="aiSlotClearBaselineBtn">Clear Baseline</button>
+                </div>
+                <div class="ai-slot-toolbar-row">
+                  <span class="ai-roi-bar-label">Edit Polygons:</span>
+                  <button type="button" class="mini-btn ai-slot-roi-tab is-active" data-lab-slot="B4">B4</button>
+                  <button type="button" class="mini-btn ai-slot-roi-tab" data-lab-slot="B3">B3</button>
+                  <button type="button" class="mini-btn ai-slot-roi-tab" data-lab-slot="B2">B2</button>
+                  <button type="button" class="mini-btn ai-slot-roi-tab" data-lab-slot="B1">B1</button>
+                  <button type="button" class="ghost compact-btn" id="aiSlotDrawModeBtn">Draw on Canvas: Off</button>
+                  <button type="button" class="ghost compact-btn" id="aiSlotClearPolyBtn">Clear B4</button>
+                  <span class="muted mono" id="aiSlotDrawHint" style="font-size:0.78rem;"></span>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head inline">
+                <h3>Single Image Slot Analysis</h3>
+                <div class="compact-actions">
+                  <button type="button" class="ghost compact-btn" id="aiSlotImageCalibrateBtn" disabled>Set Image as Empty Baseline</button>
+                  <label class="inline-checkbox">
+                    <input id="aiSlotImageSimulateBlur" type="checkbox" />
+                    Simulate blur / dark
+                  </label>
+                </div>
+              </div>
+              <div class="panel-content">
+                <div id="aiSlotImageDropzone" class="ai-dropzone">
+                  <input id="aiSlotImageFileInput" type="file" accept="image/*" style="display:none;" />
+                  <div class="ai-dropzone-inner">
+                    <div class="ai-dropzone-title">
+                      Drop image, press <code>Ctrl + V</code>, or <button type="button" class="btn-link"
+                        id="aiSlotImageBrowseBtn">browse file</button>
+                    </div>
+                    <p class="ai-dropzone-hint">Evaluates B1–B4 occupancy, baseline diff score, and top-down vehicles.</p>
+                  </div>
+                </div>
+
+                <div id="aiSlotImageLoading" class="ai-image-loading" style="display:none;">
+                  <span class="spinner"></span>
+                  <span>Analyzing B1–B4 slots…</span>
+                </div>
+
+                <div id="aiSlotImageResultWrap" style="display:none; margin-top:12px;">
+                  <div class="ai-image-grid">
+                    <div class="ai-image-stage">
+                      <canvas id="aiSlotImageCanvas"></canvas>
+                      <div class="ai-image-actions">
+                        <button type="button" class="ghost compact-btn" id="aiSlotImageResetBtn">Choose Another</button>
+                        <span id="aiSlotImageMeta" class="muted mono" style="font-size:0.8rem;"></span>
+                      </div>
+                    </div>
+                    <div class="ai-image-details">
+                      <div class="ai-result-card">
+                        <div class="ai-result-label">Slot Evaluation Summary</div>
+                        <div id="aiSlotImageSummary" class="ai-result-val">-</div>
+                      </div>
+                      <div id="aiSlotImageGrid" class="slot-bay-grid"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head inline">
+                <h3>Live Camera Slot AI Test</h3>
+                <div class="compact-actions">
+                  <select id="aiSlotCameraSelect" class="compact-select"></select>
+                  <button type="button" class="compact-btn" id="aiSlotLiveStartBtn">Start</button>
+                  <button type="button" class="ghost compact-btn" id="aiSlotLiveStopBtn" disabled>Stop</button>
+                  <button type="button" class="ghost compact-btn" id="aiSlotLiveCalibrateBtn" disabled>Calibrate Empty (Live)</button>
+                </div>
+              </div>
+              <div class="panel-content" style="display:grid; gap:10px;">
+                <div class="ai-live-stage">
+                  <canvas id="aiSlotLiveCanvas"></canvas>
+                  <span class="placeholder" id="aiSlotLivePlaceholder">Select a camera and click Start</span>
+                </div>
+                <div id="aiSlotLiveGrid" class="ai-slot-live-grid"></div>
+                <p class="muted" id="aiSlotLiveStatus" style="margin:0;"></p>
+              </div>
+            </article>
+          </div>
+
+          <!-- AI Sub-Tab 4: MODELS -->
+          <div id="aiSubpanelModels" class="ai-subpanel">
+            <section class="view-grid two-col">
+              <article class="panel">
+                <div class="panel-head">
+                  <h3>Upload ONNX Model</h3>
+                </div>
+                <form id="aiUploadForm" class="stack-form">
+                  <input id="aiModelFile" type="file" accept=".pt,.onnx,.pth,.engine,.pkl,.bin" required />
+                  <button type="submit">Upload Model</button>
+                </form>
+                <div class="panel-content" style="padding-top:0;">
+                  <p id="aiStatusText" class="muted" style="margin:0;"></p>
+                </div>
+              </article>
+              <article class="panel">
+                <div class="panel-head inline">
+                  <h3>Loaded Models</h3>
+                  <button class="ghost compact-btn" id="aiReloadModelsBtn" type="button">Reload Models</button>
+                </div>
+                <div class="panel-content">
+                  <ul class="models-grid" id="aiModelsList"></ul>
+                </div>
+              </article>
+            </section>
+          </div>
+        </div>
+
+        <!-- Setup Sub-Tab 4: System (Health + Preferences + Notifications) -->
+        <div class="subpanel" data-setup-panel="system">
+          <div class="diag-grid" id="healthDiagGrid"></div>
+
+          <section class="view-grid two-col">
+            <article class="panel">
+              <div class="panel-head inline">
+                <h3>Backend Health</h3>
+                <button class="ghost compact-btn" id="healthCheckBtn" type="button">Check Now</button>
+              </div>
+              <div class="panel-content">
+                <pre class="result" id="healthResult">Not checked yet</pre>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Polling &amp; Appearance</h3>
+              </div>
+              <form id="settingsForm" class="stack-form">
+                <label>Refresh interval (seconds)
+                  <input id="refreshSeconds" type="number" min="2" max="60" value="3" required />
+                </label>
+                <label class="inline-checkbox">
+                  <input id="autoRefresh" type="checkbox" checked />
+                  Auto-refresh active view
+                </label>
+                <label>API Base URL
+                  <input id="apiBaseReadonly" class="mono" type="text" readonly />
+                </label>
+                <div
+                  style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:4px;">
+                  <span class="muted" style="font-size:0.84rem;">Color Theme (Light / Dark)</span>
+                  <button class="theme-toggle-btn" id="themeToggleBtn" type="button" title="Toggle theme">Dark</button>
+                </div>
+                <div class="compact-actions">
+                  <button type="submit">Save Preferences</button>
+                </div>
+              </form>
+            </article>
+          </section>
+
+          <article class="panel" style="margin-top:1.25rem;">
+            <div class="panel-head inline">
+              <div>
+                <h3>CoreIOT MQTT Gateway (T08 / T15)</h3>
+                <p class="muted" style="margin:2px 0 0; font-size:0.82rem;">Syncs SmartParking_Gateway, Gate_Node_01, Sensor_Zone_A, Camera_Zone_B &amp; RPC control.</p>
+              </div>
+              <span class="chip chip-neutral" id="coreiotStatusBadge">Disabled</span>
+            </div>
+            <div class="panel-content">
+              <form id="coreiotForm" class="stack-form" style="padding:0; gap:12px;">
+                <label class="inline-checkbox">
+                  <input id="coreiotEnabled" type="checkbox" />
+                  Enable CoreIOT MQTT Gateway connection
+                </label>
+                <div class="field-row-2">
+                  <label>CoreIOT Broker Host
+                    <input id="coreiotHost" class="mono" placeholder="app.coreiot.io" required />
+                  </label>
+                  <label>MQTT Port
+                    <input id="coreiotPort" class="mono" type="number" min="1" max="65535" value="1883" required />
+                  </label>
+                </div>
+                <div class="field-row-2">
+                  <label>Gateway Access Token <span class="muted mono" id="coreiotTokenHint" style="font-size:0.75rem;"></span>
+                    <input id="coreiotToken" class="mono" type="password" placeholder="Paste CoreIOT Gateway device access token..." autocomplete="off" />
+                  </label>
+                  <label>Telemetry Interval (seconds)
+                    <input id="coreiotInterval" type="number" min="1" max="60" step="0.5" value="3" />
+                  </label>
+                </div>
+                <label class="inline-checkbox">
+                  <input id="coreiotUseTls" type="checkbox" />
+                  Use TLS / SSL (port 8883)
+                </label>
+                <div class="compact-actions">
+                  <button type="submit" id="coreiotSaveBtn">Save &amp; Connect</button>
+                  <button type="button" class="ghost compact-btn" id="coreiotReconnectBtn">Reconnect</button>
+                  <button type="button" class="ghost compact-btn" id="coreiotPushNowBtn">Push Telemetry Now</button>
+                </div>
+              </form>
+              <div class="sim-log-box" id="coreiotStatusDetail" style="margin-top:12px;">CoreIOT Gateway not configured yet.</div>
+            </div>
+          </article>
+
+          <article class="panel" id="notifHistorySection" style="margin-top:1.25rem;">
+            <div class="panel-head inline">
+              <h3>Notification History</h3>
+              <div class="compact-actions">
+                <input id="notifHistorySearch" class="search-input" type="search"
+                  placeholder="Filter notifications..." />
+                <select id="notifHistoryLevel" class="compact-select" aria-label="Notification level">
+                  <option value="">All Levels</option>
+                  <option value="success">Success</option>
+                  <option value="info">Info</option>
+                  <option value="warn">Warning</option>
+                  <option value="error">Error</option>
+                </select>
+                <button class="ghost compact-btn" id="notifHistMarkAllBtn" type="button">Mark all read</button>
+                <button class="ghost compact-btn" id="notifHistClearBtn" type="button">Clear</button>
+              </div>
+            </div>
+            <div id="notifHistoryList"></div>
+          </article>
+        </div>
+
+        <!-- Setup Sub-Tab 5: Account -->
+        <div class="subpanel" data-setup-panel="account">
+          <section class="view-grid two-col">
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Active Session</h3>
+              </div>
+              <div class="panel-content" style="display:grid; gap:12px;">
+                <p id="userStateText" class="muted" style="margin:0;">Not signed in.</p>
+                <div class="compact-actions">
+                  <button class="ghost" id="logoutBtn" type="button">Sign Out</button>
+                </div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Change Password</h3>
+              </div>
+              <form id="changePwForm" class="stack-form">
+                <input id="cpHiddenUsername" name="username" type="text" value="admin" autocomplete="username"
+                  class="sr-only" aria-hidden="true" tabindex="-1" />
+                <input id="cpOld" type="password" placeholder="Current password" autocomplete="current-password"
+                  required />
+                <input id="cpNew" type="password" placeholder="New password" autocomplete="new-password" required />
+                <input id="cpConfirm" type="password" placeholder="Confirm new password" autocomplete="new-password"
+                  required />
+                <p class="login-error" id="cpError"></p>
+                <button type="submit">Update Password</button>
+              </form>
+            </article>
+          </section>
+
+          <article class="panel" style="margin-top:1.25rem;">
+            <div class="panel-head">
+              <h3>Admin Password Reset</h3>
+            </div>
+            <form id="resetPwForm" class="stack-form">
+              <div class="field-row-2">
+                <input id="resetUser" placeholder="Username" autocomplete="username" required />
+                <input id="resetNew" type="password" placeholder="New password" autocomplete="new-password" required />
+              </div>
+              <p class="login-error" id="resetError"></p>
+              <div class="compact-actions">
+                <button type="submit">Reset Password</button>
+              </div>
+            </form>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Modal: Exception Review & Edit Plate -->
+  <div class="modal is-hidden" id="socReviewModal">
+    <div class="modal-card soc-review-card">
+      <div class="panel-head inline">
+        <h3 id="socDetailTitle">Exception Review</h3>
+        <div class="compact-actions">
+          <button class="ghost compact-btn" id="socLiveCamBtn" type="button" disabled>Live Exit Cam</button>
+          <span id="socLiveStatus" class="stream-status mode-none"></span>
+          <button class="ghost compact-btn" id="socReviewCloseBtn" type="button">Close</button>
+        </div>
+      </div>
+      <div class="panel-content" style="display:grid; gap:14px;">
+        <div class="gate-decision-banner is-pending" id="socDetailReason"></div>
+
+        <div class="soc-diff-strip">
+          <div class="soc-diff-card" id="socDiffPlate">
+            <span class="lbl">Plate</span>
+            <span class="val mono">-</span>
+          </div>
+          <div class="soc-diff-card" id="socDiffType">
+            <span class="lbl">Vehicle Type</span>
+            <span class="val">-</span>
+          </div>
+          <div class="soc-diff-card" id="socDiffColor">
+            <span class="lbl">Color</span>
+            <span class="val">-</span>
+          </div>
+        </div>
+
+        <div class="soc-compare-grid">
+          <div class="soc-photo-card">
+            <span class="soc-photo-label">Entry Snapshot</span>
+            <img id="socEntryImg" class="soc-photo-frame" alt="Entry snapshot" />
+          </div>
+          <div class="soc-photo-card">
+            <span class="soc-photo-label">Exit Snapshot</span>
+            <img id="socExitImg" class="soc-photo-frame" alt="Exit snapshot" />
+          </div>
+        </div>
+
+        <div id="socLiveWrap" class="soc-live-exit-wrap" style="display:none;">
+          <div class="soc-live-exit-head">
+            <span>Live Exit Camera Stream</span>
+            <span class="muted" id="socLiveCamLabel">-</span>
+          </div>
+          <video id="socLiveVideo" class="stream-video" autoplay muted playsinline></video>
+          <canvas id="socLiveCanvas"></canvas>
+        </div>
+
+        <div class="soc-meta-grid">
+          <div class="soc-meta-item"><span class="lbl">Entry Plate</span><span class="val mono"
+              id="socMetaEntryPlate">-</span></div>
+          <div class="soc-meta-item"><span class="lbl">Exit AI Plate</span><span class="val mono"
+              id="socMetaExitPlate">-</span></div>
+          <div class="soc-meta-item"><span class="lbl">Type (In / Out)</span><span class="val"
+              id="socMetaTypes">-</span></div>
+          <div class="soc-meta-item"><span class="lbl">Color (In / Out)</span><span class="val"
+              id="socMetaColors">-</span></div>
+          <div class="soc-meta-item"><span class="lbl">Card / Channel</span><span class="val mono"
+              id="socMetaCard">-</span></div>
+          <div class="soc-meta-item"><span class="lbl">Est. Fee</span><span class="val mono" id="socMetaFee">-</span>
+          </div>
+        </div>
+
+        <div class="soc-plate-edit-row">
+          <label>Correct License Plate (optional)
+            <input id="socEditPlateInput" class="mono" placeholder="Leave blank or edit plate..." maxlength="32" />
+          </label>
+          <label>Operator Note (optional)
+            <input id="socActionNote" placeholder="Operator note (optional)" maxlength="255" />
+          </label>
+        </div>
+
+        <div class="soc-action-btns">
+          <button class="btn-approve" id="socApproveOpenBtn" type="button">Approve &amp; Open Gate</button>
+          <button class="btn-hold" id="socRejectHoldBtn" type="button">Hold Vehicle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer: Gate & RFID Simulator -->
+  <div class="sim-drawer-backdrop" id="simulatorDrawerBackdrop" aria-hidden="true" inert>
+    <aside class="sim-drawer" id="simulatorDrawer" role="dialog" aria-modal="true" aria-labelledby="simDrawerTitle">
+      <div class="sim-drawer-head">
+        <div>
+          <h3 id="simDrawerTitle" style="margin:0; font-size:1.02rem;">Gate Simulator</h3>
+          <span class="muted" id="simTargetLotInfo" style="font-size:0.78rem;">Test scenarios on the active lot</span>
+        </div>
+        <div class="compact-actions">
+          <span class="chip chip-in" id="lotSimModeChip">Test Mode</span>
+          <button class="ghost compact-btn" id="closeSimulatorBtn" type="button">Close</button>
+        </div>
+      </div>
+
+      <div class="sim-drawer-body">
+        <div>
+          <div class="section-label" style="margin-bottom:8px;">One-Click Test Scenarios</div>
+          <div class="sim-scenario-grid">
+            <button type="button" class="sim-scenario-btn" id="simScenarioValidIn">
+              <strong>Simulate Valid Entry</strong>
+              <span>Tap test card at Entry Gate and create an active parked session</span>
+            </button>
+            <button type="button" class="sim-scenario-btn" id="simScenarioMatchOut">
+              <strong>Simulate Matching Exit</strong>
+              <span>Check out with matching plate and release barrier cleanly</span>
+            </button>
+            <button type="button" class="sim-scenario-btn" id="simScenarioMismatchOut">
+              <strong>Simulate Plate Mismatch / Blurry Exit</strong>
+              <span>Trigger a mismatch exception in the Pending Review queue</span>
+            </button>
+            <button type="button" class="sim-scenario-btn" id="simScenarioRejectTap">
+              <strong>Simulate Rejected Tap</strong>
+              <span>Send an unregistered card tap to verify gate denial</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sim-log-box" id="simScenarioStatus">Ready for simulation.</div>
+
+        <details class="sim-advanced" id="simAdvancedDetails">
+          <summary>Advanced Controls</summary>
+          <div class="sim-advanced-inner">
+            <div style="display:grid; gap:8px;">
+              <span class="section-label">Card Quick Tap</span>
+              <select id="lotSimCardSelect" class="compact-select" aria-label="Test RFID card">
+                <option value="WEBTEST0001">WEBTEST0001 (Default)</option>
+              </select>
+              <button class="btn-green compact-btn" id="lotSimulateRfidBtn" type="button">Simulate RFID (In)</button>
+            </div>
+
+            <form id="rfidForm" class="stack-form" style="padding:0; gap:8px;">
+              <span class="section-label">Custom RFID Event</span>
+              <div class="field-row-2">
+                <label>Card ID
+                  <input id="rfidCard" class="mono" placeholder="Card ID" required />
+                </label>
+                <label>Direction
+                  <select id="rfidDirection" aria-label="Direction">
+                    <option value="in">Entry (in)</option>
+                    <option value="out">Exit (out)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-row-2">
+                <label>Parking Lot
+                  <select id="rfidLot" aria-label="Parking lot"></select>
+                </label>
+                <label>Plate Override (optional)
+                  <input id="rfidPlate" class="mono" placeholder="Plate (optional)" />
+                </label>
+              </div>
+              <label>Reader Source
+                <input id="rfidSource" placeholder="Source" value="web-rfid-tester" />
+              </label>
+              <button type="submit">Send RFID Event</button>
+            </form>
+
+            <div style="display:grid; gap:8px;">
+              <span class="section-label">ANPR Gate Test</span>
+              <div class="hub-btn-row">
+                <select id="lotAnprDirectionSelect" class="compact-select" aria-label="ANPR direction">
+                  <option value="in">Entry Gate</option>
+                  <option value="out">Exit Gate</option>
+                </select>
+                <input id="lotAnprPlateInput" class="compact-select mono" placeholder="Plate (optional)" />
+              </div>
+              <select id="lotAnprSessionSelect" class="compact-select" aria-label="Match session">
+                <option value="">Auto match by plate</option>
+              </select>
+              <input id="lotAnprImageInput" type="file" accept="image/*" style="display:none;" />
+              <div class="hub-btn-row">
+                <button class="ghost compact-btn" id="lotAnprUploadBtn" type="button" disabled>Test Image</button>
+                <button class="compact-btn" id="lotAnprCameraBtn" type="button" disabled>Scan Camera</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal: Edit RFID Card -->
+  <div class="modal is-hidden" id="rfidCardEditModal">
+    <div class="modal-card">
+      <div class="panel-head inline">
+        <h3>Edit RFID Card</h3>
+        <button class="ghost compact-btn" id="rfidCardEditCloseBtn" type="button">Close</button>
+      </div>
+      <form id="rfidCardEditForm" class="stack-form">
+        <label>Card ID
+          <input id="rfidEditCardId" class="mono" readonly />
+        </label>
+        <label>License Plate
+          <input id="rfidEditPlate" class="mono" required />
+        </label>
+        <label>Owner Name
+          <input id="rfidEditOwner" placeholder="Owner name (optional)" />
+        </label>
+        <label class="inline-checkbox">
+          <input id="rfidEditActive" type="checkbox" checked />
+          Card active
+        </label>
+        <div class="modal-actions">
+          <button class="ghost" id="rfidCardEditCancelBtn" type="button">Cancel</button>
+          <button type="submit">Save Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Snapshot Lightbox -->
+  <div class="modal is-hidden" id="snapshotLightboxModal">
+    <div class="modal-card" style="width:min(760px, 100%);">
+      <div class="panel-head inline">
+        <h3 id="snapshotLightboxTitle">Snapshot Preview</h3>
+        <button class="ghost compact-btn" id="snapshotLightboxCloseBtn" type="button">Close</button>
+      </div>
+      <div class="panel-content" style="display:grid; gap:10px;">
+        <img id="snapshotLightboxImg" class="lightbox-img" alt="Snapshot preview" />
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <span id="snapshotLightboxMeta" class="muted mono" style="font-size:0.8rem;"></span>
+          <a id="snapshotLightboxDownloadBtn" class="ghost compact-btn" href="#" target="_blank" rel="noopener"
+            style="display:inline-flex; align-items:center; text-decoration:none;">Open Original</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Parking Lot -->
+  <div class="modal is-hidden" id="lotModal">
+    <div class="modal-card">
+      <div class="panel-head inline">
+        <h3 id="lotFormTitle">New Lot</h3>
+        <button class="ghost compact-btn" id="lotModalCloseBtn" type="button">Close</button>
+      </div>
+      <form id="lotForm" class="stack-form">
+        <input id="lotEditId" type="hidden" />
+        <label>Lot Name
+          <input id="lotName" placeholder="e.g. Lot A" required />
+        </label>
+        <div class="field-row-2">
+          <label>Capacity (Car spots)
+            <input id="lotCapacity" type="number" min="0" value="8" />
+          </label>
+          <label>Moto Capacity (spots)
+            <input id="lotMotoCapacity" type="number" min="0" value="30" />
+          </label>
+        </div>
+        <div class="field-row-2">
+          <label>Flat Fee (VND)
+            <input id="lotFee" type="number" min="0" step="500" value="3000" />
+          </label>
+          <label>Slot Camera (B1–B4 Overhead)
+            <select id="lotSlotCamera"></select>
+          </label>
+        </div>
+        <div class="field-row-2">
+          <label>Entry Camera
+            <select id="lotEntryCamera"></select>
+          </label>
+          <label>Exit Camera
+            <select id="lotExitCamera"></select>
+          </label>
+        </div>
+        <label class="inline-checkbox">
+          <input id="lotAiEnabled" type="checkbox" />
+          Enable AI ANPR plate &amp; attribute matching
+        </label>
+        <label class="inline-checkbox">
+          <input id="lotAutoGateEnabled" type="checkbox" />
+          Auto-open barrier on match (Smart Gate)
+        </label>
+        <label>Dedicated USB RFID Port (optional)
+          <input id="lotRfidPort" class="mono" placeholder="e.g. COM3 or /dev/ttyACM0" />
+        </label>
+        <div class="modal-actions">
+          <button class="ghost" id="lotCancelEditBtn" type="button">Cancel</button>
+          <button id="lotSubmitBtn" type="submit">Save Lot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit B1..B4 Camera Polygons -->
+  <div class="modal is-hidden" id="slotRoiModal">
+    <div class="modal-card" style="width:min(820px, 100%);">
+      <div class="panel-head inline">
+        <h3>Configure B1–B4 Camera Slot Polygons</h3>
+        <button class="ghost compact-btn" id="slotRoiCloseBtn" type="button">Close</button>
+      </div>
+      <div class="panel-content" style="display:grid; gap:12px;">
+        <div class="compact-actions">
+          <button type="button" class="mini-btn slot-roi-tab is-active" data-roi-slot="B1">B1</button>
+          <button type="button" class="mini-btn slot-roi-tab" data-roi-slot="B2">B2</button>
+          <button type="button" class="mini-btn slot-roi-tab" data-roi-slot="B3">B3</button>
+          <button type="button" class="mini-btn slot-roi-tab" data-roi-slot="B4">B4</button>
+          <button type="button" class="ghost compact-btn" id="slotRoiClearCurrentBtn">Redraw Selected (0/4 pts)</button>
+          <button type="button" class="ghost compact-btn" id="slotRoiPreset1x4Btn">Reset 1×4 Default (B4→B1)</button>
+          <button type="button" class="ghost compact-btn" id="slotRoiResetGridBtn">Preset 2×2 Grid</button>
+          <button type="button" class="ghost compact-btn" id="slotRoiReloadFrameBtn">Reload Frame</button>
+        </div>
+        <p class="muted" id="slotRoiHint" style="margin:0; font-size:0.82rem;">Click 4 corners on the overhead camera image for the selected slot (B1..B4), then Save.</p>
+        <div class="slot-roi-stage">
+          <canvas id="slotRoiCanvas" width="760" height="428"></canvas>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost" id="slotRoiCancelBtn">Cancel</button>
+          <button type="button" id="slotRoiSaveBtn">Save Polygons</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Camera -->
+  <div class="modal is-hidden" id="cameraEditModal">
+    <div class="modal-card">
+      <div class="panel-head inline">
+        <h3>Edit Camera <span id="cameraEditCameraId" class="mono"></span></h3>
+        <button class="ghost compact-btn" id="cameraEditCancelBtn" type="button">Close</button>
+      </div>
+      <form id="cameraEditForm" class="stack-form">
+        <label>Camera Name
+          <input id="cameraEditName" required />
+        </label>
+        <label>Source URL / Index
+          <input id="cameraEditUrl" class="mono" required />
+        </label>
+        <label class="inline-checkbox">
+          <input id="cameraEditEnabled" type="checkbox" />
+          Enable camera after saving
+        </label>
+        <div class="modal-actions">
+          <button class="ghost" id="cameraEditCloseBtn" type="button">Cancel</button>
+          <button type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Dialog -->
+  <div class="modal is-hidden" id="confirmModal">
+    <div class="modal-card confirm-card">
+      <div class="panel-head inline">
+        <h3 id="confirmModalTitle">Confirm</h3>
+        <button class="ghost compact-btn" id="confirmModalCloseBtn" type="button">Close</button>
+      </div>
+      <div class="panel-content confirm-body">
+        <span class="confirm-icon" id="confirmModalIcon" aria-hidden="true">!</span>
+        <p id="confirmModalMessage"></p>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost" id="confirmModalCancelBtn" type="button">Cancel</button>
+        <button class="danger" id="confirmModalConfirmBtn" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+
+</html>

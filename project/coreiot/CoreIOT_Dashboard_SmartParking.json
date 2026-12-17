@@ -1,0 +1,1376 @@
+{
+  "title": "Smart Car Parking 8-Slot (BTL IoT)",
+  "name": "Smart Car Parking 8-Slot (BTL IoT)",
+  "mobileHide": false,
+  "configuration": {
+    "description": "Auto-imported dashboard for SmartParking_Gateway, Gate_Node_01, Sensor_Zone_A, Camera_Zone_B",
+    "widgets": {
+      "b65add28-cc9c-4881-a42d-7dbb096d3fa6": {
+        "typeFullFqn": "system.cards.value_card",
+        "type": "latest",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Free Car Slots",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111101",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "free_car_slots",
+                  "type": "timeseries",
+                  "label": "Free Slots",
+                  "color": "#16a34a",
+                  "settings": {},
+                  "units": "spots",
+                  "decimals": 0
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Free Car Slots",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "12px",
+          "units": "spots",
+          "decimals": 0,
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "showLegend": false,
+          "settings": {
+            "labelPosition": "top",
+            "layout": "square",
+            "showLabel": true,
+            "showIcon": false,
+            "showDate": true,
+            "dateFormat": {
+              "format": null,
+              "lastUpdateAgo": true,
+              "custom": false
+            }
+          },
+          "actions": {}
+        },
+        "id": "b65add28-cc9c-4881-a42d-7dbb096d3fa6",
+        "sizeX": 4,
+        "sizeY": 3,
+        "row": 0,
+        "col": 0
+      },
+      "37e822c0-bb42-4061-a01e-189c29a5fb86": {
+        "typeFullFqn": "system.cards.value_card",
+        "type": "latest",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Occupancy %",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111101",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "occupancy_pct",
+                  "type": "timeseries",
+                  "label": "Occupied",
+                  "color": "#0284c7",
+                  "settings": {},
+                  "units": "%",
+                  "decimals": 1
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Occupancy %",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "12px",
+          "units": "%",
+          "decimals": 1,
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "showLegend": false,
+          "settings": {
+            "labelPosition": "top",
+            "layout": "square",
+            "showLabel": true,
+            "showIcon": false,
+            "showDate": true,
+            "dateFormat": {
+              "format": null,
+              "lastUpdateAgo": true,
+              "custom": false
+            }
+          },
+          "actions": {}
+        },
+        "id": "37e822c0-bb42-4061-a01e-189c29a5fb86",
+        "sizeX": 4,
+        "sizeY": 3,
+        "row": 0,
+        "col": 4
+      },
+      "b55e3275-8fae-40dd-9d26-6dc060b0de10": {
+        "typeFullFqn": "system.cards.simple_card",
+        "type": "latest",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Guided Slot",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111101",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "recommended_slot",
+                  "type": "timeseries",
+                  "label": "Next Car ->",
+                  "color": "#2563eb",
+                  "settings": {},
+                  "units": "",
+                  "decimals": null
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Guided Slot",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "12px",
+          "units": "",
+          "decimals": null,
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "showLegend": false,
+          "settings": {
+            "labelPosition": "top"
+          },
+          "actions": {}
+        },
+        "id": "b55e3275-8fae-40dd-9d26-6dc060b0de10",
+        "sizeX": 4,
+        "sizeY": 3,
+        "row": 0,
+        "col": 8
+      },
+      "d814262d-a3c4-4bbe-893c-90707e65c338": {
+        "typeFullFqn": "system.cards.simple_card",
+        "type": "latest",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Lot Status",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111101",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "lot_status",
+                  "type": "timeseries",
+                  "label": "Status",
+                  "color": "#7c3aed",
+                  "settings": {},
+                  "units": "",
+                  "decimals": null
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Lot Status",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "12px",
+          "units": "",
+          "decimals": null,
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "showLegend": false,
+          "settings": {
+            "labelPosition": "top"
+          },
+          "actions": {}
+        },
+        "id": "d814262d-a3c4-4bbe-893c-90707e65c338",
+        "sizeX": 4,
+        "sizeY": 3,
+        "row": 0,
+        "col": 12
+      },
+      "1ca7ef34-b1c1-454d-a5cc-f81503fd2728": {
+        "typeFullFqn": "system.cards.value_card",
+        "type": "latest",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Moto Free",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111101",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "moto_free",
+                  "type": "timeseries",
+                  "label": "Motorbikes Free",
+                  "color": "#ea580c",
+                  "settings": {},
+                  "units": "slots",
+                  "decimals": 0
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Moto Free",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "12px",
+          "units": "slots",
+          "decimals": 0,
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "showLegend": false,
+          "settings": {
+            "labelPosition": "top",
+            "layout": "square",
+            "showLabel": true,
+            "showIcon": false,
+            "showDate": true,
+            "dateFormat": {
+              "format": null,
+              "lastUpdateAgo": true,
+              "custom": false
+            }
+          },
+          "actions": {}
+        },
+        "id": "1ca7ef34-b1c1-454d-a5cc-f81503fd2728",
+        "sizeX": 4,
+        "sizeY": 3,
+        "row": 0,
+        "col": 16
+      },
+      "87a7fa9e-7a74-4dc1-9368-9cabc078fa1e": {
+        "typeFullFqn": "system.cards.value_card",
+        "type": "latest",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Today Revenue",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111101",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "today_revenue",
+                  "type": "timeseries",
+                  "label": "Revenue",
+                  "color": "#059669",
+                  "settings": {},
+                  "units": "VND",
+                  "decimals": 0
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Today Revenue",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "12px",
+          "units": "VND",
+          "decimals": 0,
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "showLegend": false,
+          "settings": {
+            "labelPosition": "top",
+            "layout": "square",
+            "showLabel": true,
+            "showIcon": false,
+            "showDate": true,
+            "dateFormat": {
+              "format": null,
+              "lastUpdateAgo": true,
+              "custom": false
+            }
+          },
+          "actions": {}
+        },
+        "id": "87a7fa9e-7a74-4dc1-9368-9cabc078fa1e",
+        "sizeX": 4,
+        "sizeY": 3,
+        "row": 0,
+        "col": 20
+      },
+      "fef93d15-8af4-4f06-8c4f-f955b9f69a1d": {
+        "typeFullFqn": "system.control_widgets.rpcbutton",
+        "type": "rpc",
+        "config": {
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "a1111111-1111-4111-8111-111111111102"
+          },
+          "targetDeviceAliases": [
+            "a1111111-1111-4111-8111-111111111102"
+          ],
+          "showTitle": true,
+          "title": "Gate Entry Control",
+          "backgroundColor": "#ffffff",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "8px",
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "showLegend": false,
+          "widgetStyle": {},
+          "titleStyle": {
+            "fontSize": "14px",
+            "fontWeight": 500
+          },
+          "actions": {},
+          "settings": {
+            "requestTimeout": 5000,
+            "oneWayElseTwoWay": false,
+            "buttonText": "Mở Cổng Vào (Entry)",
+            "styleButton": {
+              "isRaised": true,
+              "isPrimary": true
+            },
+            "methodName": "open_entry",
+            "methodParams": "{}"
+          }
+        },
+        "id": "fef93d15-8af4-4f06-8c4f-f955b9f69a1d",
+        "sizeX": 6,
+        "sizeY": 2,
+        "row": 3,
+        "col": 0
+      },
+      "ed44f909-4b89-43b5-aede-33a6ccccc631": {
+        "typeFullFqn": "system.control_widgets.rpcbutton",
+        "type": "rpc",
+        "config": {
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "a1111111-1111-4111-8111-111111111102"
+          },
+          "targetDeviceAliases": [
+            "a1111111-1111-4111-8111-111111111102"
+          ],
+          "showTitle": true,
+          "title": "Gate Exit Control",
+          "backgroundColor": "#ffffff",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "8px",
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "showLegend": false,
+          "widgetStyle": {},
+          "titleStyle": {
+            "fontSize": "14px",
+            "fontWeight": 500
+          },
+          "actions": {},
+          "settings": {
+            "requestTimeout": 5000,
+            "oneWayElseTwoWay": false,
+            "buttonText": "Mở Cổng Ra (Exit)",
+            "styleButton": {
+              "isRaised": true,
+              "isPrimary": true
+            },
+            "methodName": "open_exit",
+            "methodParams": "{}"
+          }
+        },
+        "id": "ed44f909-4b89-43b5-aede-33a6ccccc631",
+        "sizeX": 6,
+        "sizeY": 2,
+        "row": 3,
+        "col": 6
+      },
+      "6f7a7b89-58ce-4554-aff0-a40efa2dce77": {
+        "typeFullFqn": "system.control_widgets.rpcbutton",
+        "type": "rpc",
+        "config": {
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "a1111111-1111-4111-8111-111111111101"
+          },
+          "targetDeviceAliases": [
+            "a1111111-1111-4111-8111-111111111101"
+          ],
+          "showTitle": true,
+          "title": "Motorbike Zone +1",
+          "backgroundColor": "#ffffff",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "8px",
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "showLegend": false,
+          "widgetStyle": {},
+          "titleStyle": {
+            "fontSize": "14px",
+            "fontWeight": 500
+          },
+          "actions": {},
+          "settings": {
+            "requestTimeout": 5000,
+            "oneWayElseTwoWay": false,
+            "buttonText": "Xe Máy Vào (+1)",
+            "styleButton": {
+              "isRaised": true,
+              "isPrimary": false
+            },
+            "methodName": "adjust_moto",
+            "methodParams": "{\"delta\": 1}"
+          }
+        },
+        "id": "6f7a7b89-58ce-4554-aff0-a40efa2dce77",
+        "sizeX": 6,
+        "sizeY": 2,
+        "row": 3,
+        "col": 12
+      },
+      "9259d6c9-5f99-4188-846a-5a64fc2fb499": {
+        "typeFullFqn": "system.control_widgets.rpcbutton",
+        "type": "rpc",
+        "config": {
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "a1111111-1111-4111-8111-111111111101"
+          },
+          "targetDeviceAliases": [
+            "a1111111-1111-4111-8111-111111111101"
+          ],
+          "showTitle": true,
+          "title": "Motorbike Zone -1",
+          "backgroundColor": "#ffffff",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "8px",
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "showLegend": false,
+          "widgetStyle": {},
+          "titleStyle": {
+            "fontSize": "14px",
+            "fontWeight": 500
+          },
+          "actions": {},
+          "settings": {
+            "requestTimeout": 5000,
+            "oneWayElseTwoWay": false,
+            "buttonText": "Xe Máy Ra (-1)",
+            "styleButton": {
+              "isRaised": true,
+              "isPrimary": false
+            },
+            "methodName": "adjust_moto",
+            "methodParams": "{\"delta\": -1}"
+          }
+        },
+        "id": "9259d6c9-5f99-4188-846a-5a64fc2fb499",
+        "sizeX": 6,
+        "sizeY": 2,
+        "row": 3,
+        "col": 18
+      },
+      "0baa2c9e-4167-4e94-9ac8-ef24fa9065a2": {
+        "typeFullFqn": "system.cards.entities_table",
+        "type": "latest",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Zone A · Ultrasonic Sensors (A1–A4)",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111103",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "online",
+                  "type": "timeseries",
+                  "label": "Online",
+                  "color": "#16a34a",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "zone_a_free",
+                  "type": "timeseries",
+                  "label": "Free",
+                  "color": "#0284c7",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "A1_occupied",
+                  "type": "timeseries",
+                  "label": "A1 Occ",
+                  "color": "#ef4444",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "A2_occupied",
+                  "type": "timeseries",
+                  "label": "A2 Occ",
+                  "color": "#ef4444",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "A3_occupied",
+                  "type": "timeseries",
+                  "label": "A3 Occ",
+                  "color": "#ef4444",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "A4_occupied",
+                  "type": "timeseries",
+                  "label": "A4 Occ",
+                  "color": "#ef4444",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "A1_cm",
+                  "type": "timeseries",
+                  "label": "A1 (cm)",
+                  "color": "#64748b",
+                  "settings": {},
+                  "units": "cm",
+                  "decimals": 1
+                },
+                {
+                  "name": "A2_cm",
+                  "type": "timeseries",
+                  "label": "A2 (cm)",
+                  "color": "#64748b",
+                  "settings": {},
+                  "units": "cm",
+                  "decimals": 1
+                },
+                {
+                  "name": "A3_cm",
+                  "type": "timeseries",
+                  "label": "A3 (cm)",
+                  "color": "#64748b",
+                  "settings": {},
+                  "units": "cm",
+                  "decimals": 1
+                },
+                {
+                  "name": "A4_cm",
+                  "type": "timeseries",
+                  "label": "A4 (cm)",
+                  "color": "#64748b",
+                  "settings": {},
+                  "units": "cm",
+                  "decimals": 1
+                },
+                {
+                  "name": "espnow_loss_pct",
+                  "type": "timeseries",
+                  "label": "ESP Loss %",
+                  "color": "#f59e0b",
+                  "settings": {},
+                  "units": "%",
+                  "decimals": 1
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Zone A · Ultrasonic Sensors (A1–A4)",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "6px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "showLegend": false,
+          "titleStyle": {
+            "fontSize": "15px",
+            "fontWeight": 500,
+            "padding": "5px 10px"
+          },
+          "settings": {
+            "entitiesTitle": "Zone A · Ultrasonic Sensors (A1–A4)",
+            "enableSearch": false,
+            "enableSelectColumnDisplay": true,
+            "enableStickyHeader": true,
+            "enableStickyAction": false,
+            "reserveSpaceForHiddenAction": false,
+            "displayEntityName": true,
+            "displayEntityLabel": false,
+            "displayEntityType": false,
+            "displayPagination": false,
+            "defaultPageSize": 10,
+            "defaultSortOrder": "entityName"
+          },
+          "actions": {}
+        },
+        "id": "0baa2c9e-4167-4e94-9ac8-ef24fa9065a2",
+        "sizeX": 12,
+        "sizeY": 5,
+        "row": 5,
+        "col": 0
+      },
+      "c8383b0d-f1ff-4bf4-88a5-d997d00c330c": {
+        "typeFullFqn": "system.cards.entities_table",
+        "type": "latest",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Zone B · Overhead Camera AI (B1–B4)",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111104",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "slot_camera_assigned",
+                  "type": "timeseries",
+                  "label": "Cam Active",
+                  "color": "#16a34a",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "zone_b_free",
+                  "type": "timeseries",
+                  "label": "Free",
+                  "color": "#0284c7",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "B1_occupied",
+                  "type": "timeseries",
+                  "label": "B1 Occ",
+                  "color": "#ef4444",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "B2_occupied",
+                  "type": "timeseries",
+                  "label": "B2 Occ",
+                  "color": "#ef4444",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "B3_occupied",
+                  "type": "timeseries",
+                  "label": "B3 Occ",
+                  "color": "#ef4444",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "B4_occupied",
+                  "type": "timeseries",
+                  "label": "B4 Occ",
+                  "color": "#ef4444",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "ai_slot_latency_ms",
+                  "type": "timeseries",
+                  "label": "AI Latency",
+                  "color": "#8b5cf6",
+                  "settings": {},
+                  "units": "ms",
+                  "decimals": 1
+                },
+                {
+                  "name": "soc_alert",
+                  "type": "timeseries",
+                  "label": "SOC Alert",
+                  "color": "#f59e0b",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "soc_alert_message",
+                  "type": "timeseries",
+                  "label": "Alert Msg",
+                  "color": "#64748b",
+                  "settings": {},
+                  "units": "",
+                  "decimals": null
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Zone B · Overhead Camera AI (B1–B4)",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "6px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "showLegend": false,
+          "titleStyle": {
+            "fontSize": "15px",
+            "fontWeight": 500,
+            "padding": "5px 10px"
+          },
+          "settings": {
+            "entitiesTitle": "Zone B · Overhead Camera AI (B1–B4)",
+            "enableSearch": false,
+            "enableSelectColumnDisplay": true,
+            "enableStickyHeader": true,
+            "enableStickyAction": false,
+            "reserveSpaceForHiddenAction": false,
+            "displayEntityName": true,
+            "displayEntityLabel": false,
+            "displayEntityType": false,
+            "displayPagination": false,
+            "defaultPageSize": 10,
+            "defaultSortOrder": "entityName"
+          },
+          "actions": {}
+        },
+        "id": "c8383b0d-f1ff-4bf4-88a5-d997d00c330c",
+        "sizeX": 12,
+        "sizeY": 5,
+        "row": 5,
+        "col": 12
+      },
+      "f24d1093-5e9c-4d2c-a4ee-5b401df12937": {
+        "typeFullFqn": "system.time_series_chart",
+        "type": "timeseries",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Gateway",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111101",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "occupied_car_slots",
+                  "type": "timeseries",
+                  "label": "Occupied Car Slots",
+                  "color": "#ef4444",
+                  "settings": {},
+                  "units": "spots",
+                  "decimals": 0
+                },
+                {
+                  "name": "free_car_slots",
+                  "type": "timeseries",
+                  "label": "Free Car Slots",
+                  "color": "#16a34a",
+                  "settings": {},
+                  "units": "spots",
+                  "decimals": 0
+                },
+                {
+                  "name": "active_sessions",
+                  "type": "timeseries",
+                  "label": "Active Sessions",
+                  "color": "#0284c7",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Occupancy & Car Flow History",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "8px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "useDashboardTimewindow": true,
+          "showLegend": true,
+          "settings": {
+            "showLegend": true,
+            "legendConfig": {
+              "direction": "row",
+              "position": "bottom",
+              "sortDataKeys": false,
+              "showMin": false,
+              "showMax": false,
+              "showAvg": true,
+              "showTotal": false,
+              "showLatest": true
+            },
+            "dataZoom": true,
+            "stack": false,
+            "yAxis": {
+              "show": true,
+              "position": "left",
+              "showTickLabels": true,
+              "showTicks": true
+            },
+            "xAxis": {
+              "show": true,
+              "position": "bottom",
+              "showTickLabels": true,
+              "showTicks": true
+            },
+            "showTooltip": true
+          },
+          "actions": {}
+        },
+        "id": "f24d1093-5e9c-4d2c-a4ee-5b401df12937",
+        "sizeX": 12,
+        "sizeY": 6,
+        "row": 10,
+        "col": 0
+      },
+      "504232c6-bf6b-4b03-84b4-5850bd004111": {
+        "typeFullFqn": "system.time_series_chart",
+        "type": "timeseries",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Zone B AI",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111104",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "ai_slot_latency_ms",
+                  "type": "timeseries",
+                  "label": "Slot AI Latency (ms)",
+                  "color": "#8b5cf6",
+                  "settings": {},
+                  "units": "ms",
+                  "decimals": 1
+                }
+              ]
+            },
+            {
+              "type": "entity",
+              "name": "Zone A ESP-NOW",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111103",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "espnow_loss_pct",
+                  "type": "timeseries",
+                  "label": "ESP-NOW Loss (%)",
+                  "color": "#f59e0b",
+                  "settings": {},
+                  "units": "%",
+                  "decimals": 1
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Slot AI Latency & ESP-NOW Packet Loss",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "8px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "useDashboardTimewindow": true,
+          "showLegend": true,
+          "settings": {
+            "showLegend": true,
+            "legendConfig": {
+              "direction": "row",
+              "position": "bottom",
+              "sortDataKeys": false,
+              "showMin": false,
+              "showMax": false,
+              "showAvg": true,
+              "showTotal": false,
+              "showLatest": true
+            },
+            "dataZoom": true,
+            "stack": false,
+            "yAxis": {
+              "show": true,
+              "position": "left",
+              "showTickLabels": true,
+              "showTicks": true
+            },
+            "xAxis": {
+              "show": true,
+              "position": "bottom",
+              "showTickLabels": true,
+              "showTicks": true
+            },
+            "showTooltip": true
+          },
+          "actions": {}
+        },
+        "id": "504232c6-bf6b-4b03-84b4-5850bd004111",
+        "sizeX": 12,
+        "sizeY": 6,
+        "row": 10,
+        "col": 12
+      },
+      "29db63c2-8e68-473b-a3d0-f8bcda4b9f24": {
+        "typeFullFqn": "system.cards.entities_table",
+        "type": "latest",
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "Gate Node Telemetry (Gate_Node_01)",
+              "entityAliasId": "a1111111-1111-4111-8111-111111111102",
+              "filterId": null,
+              "dataKeys": [
+                {
+                  "name": "online",
+                  "type": "timeseries",
+                  "label": "Online",
+                  "color": "#16a34a",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "gate_state",
+                  "type": "timeseries",
+                  "label": "Gate State",
+                  "color": "#2563eb",
+                  "settings": {},
+                  "units": "",
+                  "decimals": null
+                },
+                {
+                  "name": "entry_sensor",
+                  "type": "timeseries",
+                  "label": "Entry US",
+                  "color": "#0284c7",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "exit_sensor",
+                  "type": "timeseries",
+                  "label": "Exit US",
+                  "color": "#0284c7",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "entry_dist_cm",
+                  "type": "timeseries",
+                  "label": "Entry (cm)",
+                  "color": "#64748b",
+                  "settings": {},
+                  "units": "cm",
+                  "decimals": 1
+                },
+                {
+                  "name": "exit_dist_cm",
+                  "type": "timeseries",
+                  "label": "Exit (cm)",
+                  "color": "#64748b",
+                  "settings": {},
+                  "units": "cm",
+                  "decimals": 1
+                },
+                {
+                  "name": "relay_ch1_entry",
+                  "type": "timeseries",
+                  "label": "Relay CH1",
+                  "color": "#f59e0b",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "relay_ch2_exit",
+                  "type": "timeseries",
+                  "label": "Relay CH2",
+                  "color": "#f59e0b",
+                  "settings": {},
+                  "units": "",
+                  "decimals": 0
+                },
+                {
+                  "name": "last_card_uid",
+                  "type": "timeseries",
+                  "label": "Last RFID",
+                  "color": "#0f172a",
+                  "settings": {},
+                  "units": "",
+                  "decimals": null
+                },
+                {
+                  "name": "last_plate",
+                  "type": "timeseries",
+                  "label": "Last Plate",
+                  "color": "#0f172a",
+                  "settings": {},
+                  "units": "",
+                  "decimals": null
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Gate Node Telemetry (Gate_Node_01)",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "6px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "showLegend": false,
+          "titleStyle": {
+            "fontSize": "15px",
+            "fontWeight": 500,
+            "padding": "5px 10px"
+          },
+          "settings": {
+            "entitiesTitle": "Gate Node Telemetry (Gate_Node_01)",
+            "enableSearch": false,
+            "enableSelectColumnDisplay": true,
+            "enableStickyHeader": true,
+            "enableStickyAction": false,
+            "reserveSpaceForHiddenAction": false,
+            "displayEntityName": true,
+            "displayEntityLabel": false,
+            "displayEntityType": false,
+            "displayPagination": false,
+            "defaultPageSize": 10,
+            "defaultSortOrder": "entityName"
+          },
+          "actions": {}
+        },
+        "id": "29db63c2-8e68-473b-a3d0-f8bcda4b9f24",
+        "sizeX": 12,
+        "sizeY": 6,
+        "row": 16,
+        "col": 0
+      },
+      "00df3196-6939-4b62-bcfe-109d08dcd947": {
+        "typeFullFqn": "system.alarm_widgets.alarms_table",
+        "type": "alarm",
+        "config": {
+          "timewindow": {
+            "selectedTab": 0,
+            "realtime": {
+              "realtimeType": 0,
+              "timewindowMs": 2592000000
+            }
+          },
+          "useDashboardTimewindow": false,
+          "displayTimewindow": true,
+          "showTitle": true,
+          "title": "Parking Alarms & SOC Alerts",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "6px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "showLegend": false,
+          "searchPropagatedAlarms": true,
+          "alarmFilterConfig": {
+            "statusList": [
+              "ACTIVE",
+              "CLEARED"
+            ],
+            "severityList": [],
+            "typeList": []
+          },
+          "alarmSource": {
+            "type": "entity",
+            "name": "alarms",
+            "entityAliasId": "a1111111-1111-4111-8111-111111111105",
+            "filterId": null,
+            "dataKeys": [
+              {
+                "name": "createdTime",
+                "type": "alarm",
+                "label": "Created time",
+                "color": "#2196f3",
+                "settings": {}
+              },
+              {
+                "name": "originatorDisplayName",
+                "type": "alarm",
+                "label": "Originator",
+                "color": "#4caf50",
+                "settings": {}
+              },
+              {
+                "name": "type",
+                "type": "alarm",
+                "label": "Type",
+                "color": "#f44336",
+                "settings": {}
+              },
+              {
+                "name": "severity",
+                "type": "alarm",
+                "label": "Severity",
+                "color": "#ffc107",
+                "settings": {}
+              },
+              {
+                "name": "status",
+                "type": "alarm",
+                "label": "Status",
+                "color": "#607d8b",
+                "settings": {}
+              }
+            ]
+          },
+          "settings": {
+            "enableSelection": true,
+            "enableSearch": true,
+            "displayDetails": true,
+            "allowAcknowledgment": true,
+            "allowClear": true,
+            "allowAssign": true,
+            "displayActivity": true,
+            "displayPagination": true,
+            "defaultPageSize": 10,
+            "defaultSortOrder": "-createdTime",
+            "enableSelectColumnDisplay": true,
+            "enableStickyAction": false,
+            "enableFilter": true,
+            "alarmsTitle": "Parking Alarms & SOC Alerts"
+          },
+          "actions": {}
+        },
+        "id": "00df3196-6939-4b62-bcfe-109d08dcd947",
+        "sizeX": 12,
+        "sizeY": 6,
+        "row": 16,
+        "col": 12
+      }
+    },
+    "states": {
+      "default": {
+        "name": "Smart Parking Overview",
+        "root": true,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "b65add28-cc9c-4881-a42d-7dbb096d3fa6": {
+                "sizeX": 4,
+                "sizeY": 3,
+                "row": 0,
+                "col": 0
+              },
+              "37e822c0-bb42-4061-a01e-189c29a5fb86": {
+                "sizeX": 4,
+                "sizeY": 3,
+                "row": 0,
+                "col": 4
+              },
+              "b55e3275-8fae-40dd-9d26-6dc060b0de10": {
+                "sizeX": 4,
+                "sizeY": 3,
+                "row": 0,
+                "col": 8
+              },
+              "d814262d-a3c4-4bbe-893c-90707e65c338": {
+                "sizeX": 4,
+                "sizeY": 3,
+                "row": 0,
+                "col": 12
+              },
+              "1ca7ef34-b1c1-454d-a5cc-f81503fd2728": {
+                "sizeX": 4,
+                "sizeY": 3,
+                "row": 0,
+                "col": 16
+              },
+              "87a7fa9e-7a74-4dc1-9368-9cabc078fa1e": {
+                "sizeX": 4,
+                "sizeY": 3,
+                "row": 0,
+                "col": 20
+              },
+              "fef93d15-8af4-4f06-8c4f-f955b9f69a1d": {
+                "sizeX": 6,
+                "sizeY": 2,
+                "row": 3,
+                "col": 0
+              },
+              "ed44f909-4b89-43b5-aede-33a6ccccc631": {
+                "sizeX": 6,
+                "sizeY": 2,
+                "row": 3,
+                "col": 6
+              },
+              "6f7a7b89-58ce-4554-aff0-a40efa2dce77": {
+                "sizeX": 6,
+                "sizeY": 2,
+                "row": 3,
+                "col": 12
+              },
+              "9259d6c9-5f99-4188-846a-5a64fc2fb499": {
+                "sizeX": 6,
+                "sizeY": 2,
+                "row": 3,
+                "col": 18
+              },
+              "0baa2c9e-4167-4e94-9ac8-ef24fa9065a2": {
+                "sizeX": 12,
+                "sizeY": 5,
+                "row": 5,
+                "col": 0
+              },
+              "c8383b0d-f1ff-4bf4-88a5-d997d00c330c": {
+                "sizeX": 12,
+                "sizeY": 5,
+                "row": 5,
+                "col": 12
+              },
+              "f24d1093-5e9c-4d2c-a4ee-5b401df12937": {
+                "sizeX": 12,
+                "sizeY": 6,
+                "row": 10,
+                "col": 0
+              },
+              "504232c6-bf6b-4b03-84b4-5850bd004111": {
+                "sizeX": 12,
+                "sizeY": 6,
+                "row": 10,
+                "col": 12
+              },
+              "29db63c2-8e68-473b-a3d0-f8bcda4b9f24": {
+                "sizeX": 12,
+                "sizeY": 6,
+                "row": 16,
+                "col": 0
+              },
+              "00df3196-6939-4b62-bcfe-109d08dcd947": {
+                "sizeX": 12,
+                "sizeY": 6,
+                "row": 16,
+                "col": 12
+              }
+            },
+            "gridSettings": {
+              "backgroundColor": "#f1f5f9",
+              "columns": 24,
+              "margin": 10,
+              "outerMargin": true,
+              "backgroundSizeMode": "100%"
+            }
+          }
+        }
+      }
+    },
+    "entityAliases": {
+      "a1111111-1111-4111-8111-111111111101": {
+        "id": "a1111111-1111-4111-8111-111111111101",
+        "alias": "SmartParking_Gateway",
+        "filter": {
+          "type": "entityName",
+          "resolveMultiple": false,
+          "entityType": "DEVICE",
+          "entityNameFilter": "SmartParking_Gateway"
+        }
+      },
+      "a1111111-1111-4111-8111-111111111102": {
+        "id": "a1111111-1111-4111-8111-111111111102",
+        "alias": "Gate_Node_01",
+        "filter": {
+          "type": "entityName",
+          "resolveMultiple": false,
+          "entityType": "DEVICE",
+          "entityNameFilter": "Gate_Node_01"
+        }
+      },
+      "a1111111-1111-4111-8111-111111111103": {
+        "id": "a1111111-1111-4111-8111-111111111103",
+        "alias": "Sensor_Zone_A",
+        "filter": {
+          "type": "entityName",
+          "resolveMultiple": false,
+          "entityType": "DEVICE",
+          "entityNameFilter": "Sensor_Zone_A"
+        }
+      },
+      "a1111111-1111-4111-8111-111111111104": {
+        "id": "a1111111-1111-4111-8111-111111111104",
+        "alias": "Camera_Zone_B",
+        "filter": {
+          "type": "entityName",
+          "resolveMultiple": false,
+          "entityType": "DEVICE",
+          "entityNameFilter": "Camera_Zone_B"
+        }
+      },
+      "a1111111-1111-4111-8111-111111111105": {
+        "id": "a1111111-1111-4111-8111-111111111105",
+        "alias": "All_SmartParking_Nodes",
+        "filter": {
+          "type": "deviceType",
+          "resolveMultiple": true,
+          "deviceTypes": [
+            "gateway",
+            "gate",
+            "ultrasonic",
+            "camera_ai",
+            "default"
+          ],
+          "deviceNameFilter": ""
+        }
+      }
+    },
+    "filters": {},
+    "timewindow": {
+      "displayValue": "",
+      "selectedTab": 0,
+      "hideAggregation": false,
+      "hideAggInterval": false,
+      "realtime": {
+        "realtimeType": 0,
+        "interval": 1000,
+        "timewindowMs": 300000
+      },
+      "history": {
+        "historyType": 0,
+        "interval": 1000,
+        "timewindowMs": 300000
+      },
+      "aggregation": {
+        "type": "NONE",
+        "limit": 200
+      }
+    },
+    "settings": {
+      "stateControllerId": "entity",
+      "showTitle": true,
+      "showDashboardsSelect": true,
+      "showEntitiesSelect": true,
+      "showDashboardTimewindow": true,
+      "showDashboardExport": true,
+      "toolbarAlwaysOpen": true,
+      "titleColor": "rgba(0,0,0,0.87)",
+      "showDashboardLogo": false,
+      "hideToolbar": false,
+      "showFilters": false,
+      "showUpdateDashboardImage": true,
+      "dashboardCss": ""
+    }
+  }
+}

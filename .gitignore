@@ -9,5 +9,21 @@ secrets.h
 token.txt
 *_working/
 
+# Python environments, runtime databases, secrets, snapshots, and large videos
+.venv/
+venv/
+.env
+backend/.env
+project/backend/.env
+*.db
+*.db-shm
+*.db-wal
+*.pem
+*.key
+*.crt
+*.mp4
+project/backend/data/snapshots_store/
+project/backend/data/logs/
+
 # Local Claude Code settings
 .claude/settings.local.json

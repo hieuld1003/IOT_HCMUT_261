@@ -1,0 +1,140 @@
+/* ============================ Modal & Auth (Dual Light/Dark) ============================ */
+.modal,
+.login-gate {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  overflow-y: auto;
+}
+.modal { z-index: 2000; }
+.login-gate { z-index: 2500; }
+.modal.is-hidden,
+.login-gate.is-hidden { display: none; }
+
+.modal-card {
+  width: min(540px, 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.modal-card.wide-card { width: min(760px, 94vw); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ============================ Confirm Dialog ============================ */
+.confirm-card { width: min(440px, 100%); }
+.confirm-card .panel-head { padding: 16px 20px; }
+.confirm-body { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; }
+.confirm-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.confirm-icon.is-danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.confirm-body p { margin: 0; white-space: pre-line; color: var(--text-dim); line-height: 1.55; }
+.confirm-card .modal-actions { padding: 0 20px 20px; }
+button.danger {
+  background: var(--danger);
+  border-color: transparent;
+  color: #ffffff;
+}
+button.danger:hover { filter: brightness(0.92); }
+
+/* ============================ Login Page ============================ */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+}
+.auth-brand { display: flex; align-items: center; gap: 12px; }
+.auth-brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.015em; }
+.auth-brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.84rem; }
+
+.login-card {
+  width: min(400px, 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 26px;
+  display: grid;
+  gap: 14px;
+  box-shadow: var(--shadow);
+}
+.login-card h3 { margin: 0; font-size: 1.18rem; font-weight: 700; }
+.login-card p { margin: 0; }
+.login-error,
+.login-ok {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.login-error { color: var(--danger); }
+.login-ok { color: var(--green); }
+.login-error:empty,
+.login-ok:empty { display: none; }
+.link-btn {
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px;
+  min-height: auto;
+  justify-self: center;
+  font-size: 0.88rem;
+}
+.link-btn:hover { filter: none; text-decoration: underline; }
+
+.pw-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pw-field input {
+  width: 100%;
+  padding-right: 60px;
+}
+.pw-toggle-btn {
+  position: absolute;
+  right: 6px;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pw-toggle-btn:hover { background: var(--surface-3); color: var(--text); filter: none; }
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  border: 0;
+  background: rgba(15, 23, 42, 0.4);
+  z-index: 1100;
+}
